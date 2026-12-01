@@ -36,7 +36,7 @@ const initialState: AppState = {
   dailyReports: {},
   appointments: [],
   currentDate: format(new Date(), "yyyy-MM-dd"),
-  theme: "black",
+  theme: "light",
   salaryCalculationMethod: "minimumWithPercentage", // Единственный доступный метод
   salaryCalculationDate: format(new Date(), "yyyy-MM-dd"), // Текущая дата как дата изменения метода
   minimumPaymentSettings: {
@@ -289,7 +289,10 @@ function RealtimeSyncWrapper() {
 // Провайдер контекста
 export function AppProvider({ children }: { children: ReactNode }) {
   // Инициализируем начальное состояние с темой из localStorage, если есть
-  const savedTheme = localStorage.getItem("appTheme") as ThemeMode | null;
+  const savedTheme = localStorage.getItem("appTheme");
+  const theme = savedTheme === "light" || savedTheme === "dark" || savedTheme === "black"
+    ? savedTheme
+    : window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 
   // Восстанавливаем метод расчета зарплаты из localStorage
   const savedSalaryMethod = localStorage.getItem(
@@ -323,7 +326,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const initialStateWithSaved = {
     ...initialState,
-    theme: savedTheme || initialState.theme,
+    theme,
     salaryCalculationMethod: "minimumWithPercentage", // Принудительно устанавливаем единственный метод
     salaryCalculationDate:
       savedSalaryDate || initialState.salaryCalculationDate,

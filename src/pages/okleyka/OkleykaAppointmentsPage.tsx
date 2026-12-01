@@ -196,7 +196,7 @@ const OkleykaAppointmentsPage: React.FC = () => {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-xl font-bold">Календарь записей</h1>
+          <h1 className="surface-heading">Календарь записей</h1>
           <p className="text-sm text-muted-foreground mt-0.5">Управление будущими записями на оклейку</p>
         </div>
 

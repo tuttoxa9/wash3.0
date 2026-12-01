@@ -533,7 +533,7 @@ const DailyReportModal: React.FC<DailyReportModalProps> = ({
                                   }
                                   className={`px-2 py-1 text-xs rounded ${
                                     editFormData.paymentMethod?.type === "cash"
-                                      ? "bg-primary text-white"
+                                      ? "bg-primary text-primary-foreground"
                                       : "bg-secondary"
                                   }`}
                                 >
@@ -546,7 +546,7 @@ const DailyReportModal: React.FC<DailyReportModalProps> = ({
                                   }
                                   className={`px-2 py-1 text-xs rounded ${
                                     editFormData.paymentMethod?.type === "card"
-                                      ? "bg-primary text-white"
+                                      ? "bg-primary text-primary-foreground"
                                       : "bg-secondary"
                                   }`}
                                 >
@@ -560,7 +560,7 @@ const DailyReportModal: React.FC<DailyReportModalProps> = ({
                                   className={`px-2 py-1 text-xs rounded ${
                                     editFormData.paymentMethod?.type ===
                                     "organization"
-                                      ? "bg-primary text-white"
+                                      ? "bg-primary text-primary-foreground"
                                       : "bg-secondary"
                                   }`}
                                 >
@@ -573,7 +573,7 @@ const DailyReportModal: React.FC<DailyReportModalProps> = ({
                                   }
                                   className={`px-2 py-1 text-xs rounded ${
                                     editFormData.paymentMethod?.type === "debt"
-                                      ? "bg-primary text-white"
+                                      ? "bg-primary text-primary-foreground"
                                       : "bg-secondary"
                                   }`}
                                 >

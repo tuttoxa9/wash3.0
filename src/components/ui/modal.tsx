@@ -1,5 +1,4 @@
 import type React from "react";
-import { useEffect, useRef } from "react";
 import BottomSheet from "./BottomSheet";
 
 interface ModalProps {
@@ -16,7 +15,6 @@ const Modal: React.FC<ModalProps> = ({
   isOpen,
   onClose,
   children,
-  clickPosition = null,
   className = "",
   title,
   disableScroll = false,

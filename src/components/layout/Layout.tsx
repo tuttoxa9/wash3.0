@@ -1,129 +1,101 @@
 import NotificationPanel from "@/components/NotificationPanel";
 import { useNotifications } from "@/lib/context/NotificationContext";
-import { Menu } from "lucide-react";
-import type React from "react";
-import { useEffect, useState } from "react";
-import { Outlet } from "react-router-dom";
+import { ChevronRight, Ellipsis } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { NavLink, Outlet, useLocation } from "react-router-dom";
 import { Toaster, toast } from "sonner";
 import Sidebar from "./Sidebar";
+import { workspaces } from "./workspaceNavigation";
 
-const LayoutInner: React.FC = () => {
-  const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
+export default function Layout({ workspace = "wash", outstandingCount = 0 }: {
+  workspace?: "wash" | "okleyka";
+  outstandingCount?: number;
+}) {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuButton = useRef<HTMLButtonElement>(null);
+  const main = useRef<HTMLElement>(null);
   const { addNotification } = useNotifications();
+  const { pathname } = useLocation();
+  const { label, icon: WorkspaceIcon, links } = workspaces[workspace];
+  const currentPage = links.find(({ to }) => to === pathname) ?? links[0];
+  const mobileLinks = links.slice(0, 3);
 
-  // Перехват всех toast сообщений
   useEffect(() => {
+    const breakpoint = window.matchMedia("(min-width: 768px)");
+    const closeOnDesktop = () => { if (breakpoint.matches) setMenuOpen(false); };
+    breakpoint.addEventListener("change", closeOnDesktop);
+    return () => breakpoint.removeEventListener("change", closeOnDesktop);
+  }, []);
+
+  useEffect(() => {
+    setMenuOpen(false);
+    main.current?.scrollTo(0, 0);
+  }, [pathname]);
+
+  useEffect(() => {
+    if (workspace !== "wash") return;
     const originalToast = {
-      success: toast.success,
-      error: toast.error,
-      info: toast.info,
-      warning: toast.warning,
+      success: toast.success, error: toast.error, info: toast.info, warning: toast.warning,
     };
 
-    // Переопределяем функции toast
-    toast.success = (message: string) => {
-      addNotification({ type: "success", title: message });
-      return originalToast.success(message);
-    };
+    for (const type of Object.keys(originalToast) as Array<keyof typeof originalToast>) {
+      toast[type] = (message, options) => {
+        if (typeof message === "string") addNotification({ type, title: message });
+        return originalToast[type](message, options);
+      };
+    }
 
-    toast.error = (message: string) => {
-      addNotification({ type: "error", title: message });
-      return originalToast.error(message);
-    };
-
-    toast.info = (message: string) => {
-      addNotification({ type: "info", title: message });
-      return originalToast.info(message);
-    };
-
-    toast.warning = (message: string) => {
-      addNotification({ type: "warning", title: message });
-      return originalToast.warning(message);
-    };
-
-    return () => {
-      // Восстанавливаем оригинальные функции
-      toast.success = originalToast.success;
-      toast.error = originalToast.error;
-      toast.info = originalToast.info;
-      toast.warning = originalToast.warning;
-    };
-  }, [addNotification]);
-
-  const toggleMobileSidebar = () => {
-    setIsMobileSidebarOpen((prev) => !prev);
-  };
+    return () => { Object.assign(toast, originalToast); };
+  }, [addNotification, workspace]);
 
   return (
-    <div className="h-[100dvh] bg-black overflow-hidden relative">
-      {/* Scalable wrapper — масштабируется при открытии bottom sheet */}
-      <div
-        vaul-drawer-wrapper=""
-        className="flex h-full bg-background bottom-sheet-bg-layer"
-      >
-        {/* Боковая панель */}
+    <div className="workspace-root">
+      <div vaul-drawer-wrapper="" className="workspace-frame">
         <Sidebar
-          isMobileOpen={isMobileSidebarOpen}
-          toggleMobileSidebar={toggleMobileSidebar}
+          key={workspace}
+          workspace={workspace}
+          outstandingCount={outstandingCount}
+          isMobileOpen={menuOpen}
+          closeMobileMenu={() => setMenuOpen(false)}
+          restoreMenuFocus={() => menuButton.current?.focus()}
         />
-
-        {/* Основной контент */}
-        <main className="flex-1 overflow-auto mobile-main-content">
-          {/* Шапка для мобильных устройств */}
-          <div className="md:hidden sticky top-0 bg-background/95 backdrop-blur-sm z-10 border-b border-border/20 mobile-header overflow-hidden">
-            <div className="flex items-center justify-between p-3 sm:p-4">
-              <div className="w-10">
-                <NotificationPanel />
-              </div>
-
-              <div className="absolute left-1/2 -translate-x-1/2 flex items-center justify-center group">
-                <div className="absolute inset-0 bg-blue-500/10 dark:bg-blue-500/30 black:bg-blue-500/50 blur-[20px] rounded-full scale-[1.3] z-[-1] pointer-events-none translate-y-1 opacity-100 dark:opacity-40 transition-opacity duration-1000 ease-in"></div>
-                <div className="bg-transparent dark:bg-transparent black:bg-zinc-950 px-3 py-1.5 rounded-xl shadow-sm dark:shadow-none border border-transparent dark:border-transparent black:border-zinc-800/50 transition-colors select-none pointer-events-none relative z-10">
-                  <img src="/logo.png" alt="Detail Lab" className="h-5 sm:h-6 w-auto object-contain select-none pointer-events-none" draggable="false" />
-                </div>
-              </div>
-
-              <button
-                onClick={toggleMobileSidebar}
-                className="mobile-button p-2 rounded-xl hover:bg-secondary touch-manipulation active:scale-95 transition-transform w-10 h-10 flex items-center justify-center"
-                aria-label="Открыть меню"
-              >
-                <Menu className="w-5 h-5 sm:w-6 sm:h-6" />
-              </button>
-            </div>
+        <header className="workspace-topbar">
+          <div className="workspace-trail">
+            <WorkspaceIcon size={17} aria-hidden="true" />
+            <span>{label}</span>
+            <ChevronRight size={13} aria-hidden="true" />
+            <strong>{currentPage.label}</strong>
           </div>
-
-          {/* Контент с отступами */}
-          <div className="p-3 sm:p-4 md:p-6">
-            {/* Шапка для десктопа */}
-            <div className="hidden md:flex justify-end mb-4">
-              <NotificationPanel />
-            </div>
-
-            {/* Содержимое страницы */}
-            <div className="w-full md:max-w-6xl md:mx-auto min-h-[calc(100vh-120px)]">
-              <Outlet />
-            </div>
+          {workspace === "wash" && <NotificationPanel />}
+        </header>
+        <main className="workspace-main" ref={main}>
+          <div className="workspace-page" data-section={currentPage.to}>
+            <Outlet />
           </div>
         </main>
-
-        {/* Тостер для уведомлений - скрытые уведомления */}
-        <Toaster
-          position="top-right"
-          richColors
-          visibleToasts={0}
-          toastOptions={{
-            duration: 1,
-            style: { display: "none" },
-          }}
-        />
+        <nav className="workspace-dock" aria-label="Быстрая навигация">
+          {mobileLinks.map(({ to, label, icon: Icon }) => (
+            <NavLink key={to} to={to} end className="workspace-dock-item">
+              <Icon size={19} aria-hidden="true" />
+              <span>{label}</span>
+            </NavLink>
+          ))}
+          <button
+            ref={menuButton}
+            type="button"
+            className="workspace-dock-item"
+            data-current={!mobileLinks.includes(currentPage) || undefined}
+            onClick={() => setMenuOpen(true)}
+            aria-haspopup="dialog"
+            aria-expanded={menuOpen}
+          >
+            <Ellipsis size={19} aria-hidden="true" />
+            <span>Ещё</span>
+            {outstandingCount > 0 && <span className="workspace-dock-indicator" aria-hidden="true" />}
+          </button>
+        </nav>
+        <Toaster position="top-right" richColors />
       </div>
     </div>
   );
-};
-
-const Layout: React.FC = () => {
-  return <LayoutInner />;
-};
-
-export default Layout;
+}

@@ -339,29 +339,13 @@ const AddCarWashModal: React.FC<AddCarWashModalProps> = ({
       isOpen={isOpen}
       onClose={onClose}
       clickPosition={clickPosition}
-      className="max-w-lg"
+      className="max-w-xl"
+      title="Добавить услугу"
+      disableScroll
     >
-      <div className="p-6">
-        <h3 className="text-xl font-bold mb-4">Добавить услугу</h3>
-
-        <form onSubmit={handleSubmit}>
-          <div className="space-y-4">
-            {/* Время */}
-            <div>
-              <label htmlFor="time" className="block text-sm font-medium mb-1">
-                Время
-              </label>
-              <input
-                type="time"
-                id="time"
-                name="time"
-                value={formData.time}
-                onChange={handleChange}
-                className="w-full px-3 py-2 border border-input rounded-xl focus:outline-none focus:ring-2 focus:ring-ring"
-                required
-              />
-            </div>
-
+      <form className="service-form" onSubmit={handleSubmit}>
+        <div className="service-form-scroll space-y-4">
+          <div className="grid gap-3 grid-cols-[minmax(0,1fr)_128px]">
             {/* Информация об авто */}
             <div>
               <label
@@ -382,12 +366,30 @@ const AddCarWashModal: React.FC<AddCarWashModalProps> = ({
               />
             </div>
 
+            {/* Время */}
+            <div>
+              <label htmlFor="time" className="block text-sm font-medium mb-1">
+                Время
+              </label>
+              <input
+                type="time"
+                id="time"
+                name="time"
+                value={formData.time}
+                onChange={handleChange}
+                className="w-full px-3 py-2 border border-input rounded-xl focus:outline-none focus:ring-2 focus:ring-ring"
+                required
+              />
+            </div>
+
+          </div>
+
             {/* Тип услуги */}
             <div>
               <label className="block text-sm font-medium mb-2">
                 Тип услуги
               </label>
-              <div className="segmented-control mb-3">
+              <div className="segmented-control service-form-options-grid">
                 <button
                   type="button"
                   onClick={() =>
@@ -514,46 +516,10 @@ const AddCarWashModal: React.FC<AddCarWashModalProps> = ({
               />
             </div>
 
-            {/* Фиксированная зарплата исполнителей (manualWrapperSalary) */}
-            <div>
-              <label htmlFor="manualWrapperSalary" className="block text-sm font-medium mb-1">
-                Фиксированная ЗП исполнителей (BYN, если за услугу платится фикс)
-              </label>
-                <input
-                  type="number"
-                  id="manualWrapperSalary"
-                  name="manualWrapperSalary"
-                  value={formData.manualWrapperSalary || ""}
-                  onChange={handleChange}
-                  placeholder="0.00"
-                  step="0.01"
-                  min="0"
-                  className="w-full px-3 py-2 border border-input rounded-xl focus:outline-none focus:ring-2 focus:ring-ring"
-                />
-                <p className="text-xs text-muted-foreground mt-1">
-                  Если указана, эта сумма разделится поровну между выбранными сотрудниками и начислится сверх смены (как за оклейку), а стандартный процент за эту услугу начисляться не будет.
-                </p>
-              </div>
-            
-
-            {/* Без админского процента */}
-            <div className="flex items-center gap-2 py-1">
-              <input
-                type="checkbox"
-                id="noAdminCommission"
-                checked={formData.noAdminCommission}
-                onChange={(e) => setFormData({ ...formData, noAdminCommission: e.target.checked })}
-                className="rounded border-input text-primary focus:ring-ring"
-              />
-              <label htmlFor="noAdminCommission" className="text-sm font-medium text-muted-foreground hover:text-foreground cursor-pointer select-none">
-                Без админского процента (исключить из выручки админа)
-              </label>
-            </div>
-
             {/* Оплата - новый дизайн с 3 опциями */}
             <div>
               <label className="block text-sm font-medium mb-2">Оплата</label>
-              <div className="segmented-control mb-3">
+              <div className="segmented-control service-form-options-grid">
                 <button
                   type="button"
                   onClick={() => handlePaymentTypeChange("cash")}
@@ -770,21 +736,63 @@ const AddCarWashModal: React.FC<AddCarWashModalProps> = ({
                 )}
               </div>
             </div>
-          </div>
+          <details className="service-form-options" onInvalidCapture={(event) => {
+            event.currentTarget.open = true;
+          }}>
+            <summary>Дополнительные настройки оплаты труда</summary>
+            <div className="space-y-3 px-3 pb-3">
+            {/* Фиксированная зарплата исполнителей (manualWrapperSalary) */}
+            <div>
+              <label htmlFor="manualWrapperSalary" className="block text-sm font-medium mb-1">
+                Фиксированная ЗП исполнителей (BYN, если за услугу платится фикс)
+              </label>
+                <input
+                  type="number"
+                  id="manualWrapperSalary"
+                  name="manualWrapperSalary"
+                  value={formData.manualWrapperSalary || ""}
+                  onChange={handleChange}
+                  placeholder="0.00"
+                  step="0.01"
+                  min="0"
+                  className="w-full px-3 py-2 border border-input rounded-xl focus:outline-none focus:ring-2 focus:ring-ring"
+                />
+                <p className="text-xs text-muted-foreground mt-1">
+                  Если указана, эта сумма разделится поровну между выбранными сотрудниками и начислится сверх смены (как за оклейку), а стандартный процент за эту услугу начисляться не будет.
+                </p>
+              </div>
 
-          {/* Кнопки действий */}
-          <div className="flex justify-end gap-3 mt-6 pt-4 border-t border-border">
+
+            {/* Без админского процента */}
+            <div className="flex items-center gap-2 py-1">
+              <input
+                type="checkbox"
+                id="noAdminCommission"
+                checked={formData.noAdminCommission}
+                onChange={(e) => setFormData({ ...formData, noAdminCommission: e.target.checked })}
+                className="rounded border-input text-primary focus:ring-ring"
+              />
+              <label htmlFor="noAdminCommission" className="text-sm font-medium text-muted-foreground hover:text-foreground cursor-pointer select-none">
+                Без админского процента (исключить из выручки админа)
+              </label>
+            </div>
+
+            </div>
+          </details>
+        </div>
+
+        <div className="service-form-footer">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-xl border border-input hover:bg-secondary/50 transition-colors"
+              className="surface-button"
               disabled={loading}
             >
               Отмена
             </button>
             <button
               type="submit"
-              className="flex items-center justify-center gap-2 px-4 py-2 bg-primary text-white rounded-xl hover:bg-primary/90 transition-colors disabled:opacity-70"
+              className="surface-button surface-button-primary"
               disabled={loading}
             >
               {loading ? (
@@ -796,9 +804,8 @@ const AddCarWashModal: React.FC<AddCarWashModalProps> = ({
                 "Сохранить"
               )}
             </button>
-          </div>
-        </form>
-      </div>
+        </div>
+      </form>
     </Modal>
   );
 };

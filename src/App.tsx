@@ -1,32 +1,25 @@
+import { MotionConfig } from "framer-motion";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import Layout from "@/components/layout/Layout";
 import OkleykaLayout from "@/components/okleyka/OkleykaLayout";
 import { AuthProvider } from "@/lib/context/AuthContext";
 import { NotificationProvider } from "@/lib/context/NotificationContext";
 import { OkleykaProvider } from "@/lib/context/OkleykaContext";
-import DesktopPage from "@/pages/DesktopPage";
 import HomePage from "@/pages/HomePage";
 import LoginPage from "@/pages/LoginPage";
 import RecordsPage from "@/pages/RecordsPage";
-import ReportsPage from "@/pages/ReportsPage";
-import SettingsPage from "@/pages/SettingsPage";
 import PayoutsPage from "@/pages/PayoutsPage";
 import ServicesPage from "@/pages/ServicesPage";
-import CrmPage from "@/pages/CrmPage";
 import OkleykaHomePage from "@/pages/okleyka/OkleykaHomePage";
 import OkleykaOrdersPage from "@/pages/okleyka/OkleykaOrdersPage";
-import OkleykaReportsPage from "@/pages/okleyka/OkleykaReportsPage";
 import OkleykaPayoutsPage from "@/pages/okleyka/OkleykaPayoutsPage";
 import OkleykaUnpaidPage from "@/pages/okleyka/OkleykaUnpaidPage";
 import OkleykaAppointmentsPage from "@/pages/okleyka/OkleykaAppointmentsPage";
-import OkleykaSettingsPage from "@/pages/okleyka/OkleykaSettingsPage";
 import { RouterProvider, createBrowserRouter, Navigate } from "react-router-dom";
 
-// Okleyka protected route wrapper with its own provider
-const OkleykaProtectedRoute = () => {
-  const ProtectedEl = ProtectedRoute as any;
-  return <ProtectedEl />;
-};
+function LoadingRoute() {
+  return <div className="workspace-entry" role="status">Загрузка…</div>;
+}
 
 const router = createBrowserRouter([
   {
@@ -35,7 +28,8 @@ const router = createBrowserRouter([
   },
   {
     path: "/menu",
-    element: <DesktopPage />,
+    HydrateFallback: LoadingRoute,
+    lazy: async () => ({ Component: (await import("@/pages/DesktopPage")).default }),
   },
   {
     path: "/login",
@@ -43,16 +37,18 @@ const router = createBrowserRouter([
   },
   {
     path: "/crm",
+    HydrateFallback: LoadingRoute,
     element: <ProtectedRoute />,
     children: [
       {
         index: true,
-        element: <CrmPage />,
+        lazy: async () => ({ Component: (await import("@/pages/CrmPage")).default }),
       },
     ],
   },
   {
     path: "/wash",
+    HydrateFallback: LoadingRoute,
     element: <ProtectedRoute />,
     children: [
       {
@@ -68,7 +64,7 @@ const router = createBrowserRouter([
           },
           {
             path: "reports",
-            element: <ReportsPage />,
+            lazy: async () => ({ Component: (await import("@/pages/ReportsPage")).default }),
           },
           {
             path: "payouts",
@@ -80,7 +76,7 @@ const router = createBrowserRouter([
           },
           {
             path: "settings",
-            element: <SettingsPage />,
+            lazy: async () => ({ Component: (await import("@/pages/SettingsPage")).default }),
           },
         ],
       },
@@ -88,6 +84,7 @@ const router = createBrowserRouter([
   },
   {
     path: "/okleyka",
+    HydrateFallback: LoadingRoute,
     element: <ProtectedRoute />,
     children: [
       {
@@ -111,7 +108,7 @@ const router = createBrowserRouter([
           },
           {
             path: "reports",
-            element: <OkleykaReportsPage />,
+            lazy: async () => ({ Component: (await import("@/pages/okleyka/OkleykaReportsPage")).default }),
           },
           {
             path: "payouts",
@@ -123,7 +120,7 @@ const router = createBrowserRouter([
           },
           {
             path: "settings",
-            element: <OkleykaSettingsPage />,
+            lazy: async () => ({ Component: (await import("@/pages/okleyka/OkleykaSettingsPage")).default }),
           },
         ],
       },
@@ -135,7 +132,7 @@ function App() {
   return (
     <AuthProvider>
       <NotificationProvider>
-        <RouterProvider router={router} />
+        <MotionConfig reducedMotion="user"><RouterProvider router={router} /></MotionConfig>
       </NotificationProvider>
     </AuthProvider>
   );

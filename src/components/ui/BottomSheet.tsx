@@ -1,4 +1,5 @@
 import type React from "react";
+import { useRef } from "react";
 import { Drawer } from "vaul";
 
 interface BottomSheetProps {
@@ -23,39 +24,40 @@ const BottomSheet: React.FC<BottomSheetProps> = ({
   title,
   disableScroll = false,
 }) => {
+  const returnFocus = useRef<HTMLElement | null>(null);
+
   return (
     <Drawer.Root
       open={isOpen}
       onOpenChange={(open) => {
         if (!open) onClose();
       }}
-      shouldScaleBackground
     >
       <Drawer.Portal>
-        <Drawer.Overlay className="fixed inset-0 bg-black/60 backdrop-blur-md z-50" />
+        <Drawer.Overlay className="workspace-dialog-overlay" />
         <Drawer.Content
-          className={`bg-card text-card-foreground flex flex-col fixed z-[100] outline-none overflow-hidden
-            md:h-fit md:max-h-[85vh]
-            bottom-0 left-0 right-0 mx-auto w-[96vw] md:w-full rounded-t-[20px] max-h-[95dvh]
-            ${fullHeight ? "h-[95dvh] md:h-fit" : ""}
+          className={`workspace-dialog ${fullHeight ? "workspace-dialog-tall" : ""}
             ${className}`}
+          aria-describedby={undefined}
+          onOpenAutoFocus={() => {
+            returnFocus.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+          }}
+          onCloseAutoFocus={(event) => {
+            if (returnFocus.current?.isConnected) {
+              event.preventDefault();
+              returnFocus.current.focus();
+            }
+          }}
         >
-          {/* Drag handle */}
-          <div className="flex justify-center pt-2.5 pb-1 shrink-0 md:hidden">
-            <div className="w-12 h-1.5 rounded-full bg-foreground/20" />
+          <div className="shrink-0 md:hidden" aria-hidden="true">
+            <div className="workspace-sheet-handle" />
           </div>
 
-          {/* Title if provided */}
-          {title && (
-            <div className="px-5 pb-3 pt-4 md:pt-5 shrink-0">
-              <Drawer.Title className="text-lg font-bold text-foreground">
-                {title}
-              </Drawer.Title>
-            </div>
-          )}
+          <Drawer.Title className={title ? "workspace-dialog-title" : "sr-only"}>
+            {title ?? "Диалог Detail Lab"}
+          </Drawer.Title>
 
-          {/* Content */}
-          <div className={`flex flex-col min-h-0 w-full ${disableScroll ? "flex-1 overflow-hidden" : "flex-1 overflow-y-auto overflow-x-hidden p-safe"}`}>
+          <div className={`flex flex-1 flex-col min-h-0 w-full ${disableScroll ? "overflow-hidden" : "overflow-y-auto overflow-x-hidden workspace-dialog-scroll"}`}>
             {children}
           </div>
         </Drawer.Content>

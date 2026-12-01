@@ -237,7 +237,7 @@ const OkleykaOrdersPage: React.FC = () => {
     >
       {/* Header */}
       <div>
-        <h1 className="text-xl font-bold">Заказы</h1>
+        <h1 className="surface-heading">Заказы</h1>
         <p className="text-sm text-muted-foreground mt-0.5">{filtered.length} заказов</p>
       </div>
 

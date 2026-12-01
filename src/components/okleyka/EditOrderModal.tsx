@@ -422,25 +422,26 @@ const EditOrderModal: React.FC<EditOrderModalProps> = ({
               animate={{ y: 0 }}
               exit={{ y: "100%" }}
               transition={{ type: "spring", damping: 30, stiffness: 300 }}
-              className="fixed bottom-0 left-0 right-0 z-50 flex flex-col bg-[#0f0f14] rounded-t-3xl shadow-2xl md:inset-0 md:m-auto md:max-w-2xl md:max-h-[90vh] md:rounded-2xl overflow-hidden"
+              role="dialog" aria-modal="true" aria-label="Редактировать заказ"
+              className="order-dialog fixed bottom-0 left-0 right-0 z-50 flex flex-col bg-card rounded-t-3xl shadow-2xl md:inset-0 md:m-auto md:max-w-2xl md:max-h-[90vh] md:rounded-2xl overflow-hidden"
               style={{ maxHeight: "92vh" }}
             >
               {/* Handle bar (mobile) */}
               <div className="flex justify-center pt-3 pb-1 md:hidden">
-                <div className="w-10 h-1 rounded-full bg-white/20" />
+                <div className="w-10 h-1 rounded-full bg-muted-foreground/30" />
               </div>
 
               {/* Header */}
-              <div className="flex items-center justify-between px-5 py-4 border-b border-white/10">
+              <div className="flex items-center justify-between px-5 py-4 border-b border-border">
                 <div>
-                  <h2 className="text-lg font-bold text-white">Редактировать заказ</h2>
-                  <p className="text-xs text-white/50 mt-0.5">Внесите изменения в данные</p>
+                  <h2 className="text-lg font-bold text-foreground">Редактировать заказ</h2>
+                  <p className="text-xs text-muted-foreground mt-0.5">Внесите изменения в данные</p>
                 </div>
                 <button
                   onClick={onClose}
-                  className="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center transition-colors"
+                  className="w-9 h-9 rounded-xl bg-muted hover:bg-muted-foreground/30 flex items-center justify-center transition-colors"
                 >
-                  <X className="text-white" size={18} />
+                  <X className="text-foreground" size={18} />
                 </button>
               </div>
 
@@ -449,7 +450,7 @@ const EditOrderModal: React.FC<EditOrderModalProps> = ({
                 {loading ? (
                   <div className="flex flex-col items-center justify-center py-12 space-y-2">
                     <span className="animate-spin text-violet-400 text-2xl">⟳</span>
-                    <span className="text-white/50 text-sm">Загрузка данных заказа…</span>
+                    <span className="text-muted-foreground text-sm">Загрузка данных заказа…</span>
                   </div>
                 ) : (
                   <>
@@ -457,13 +458,13 @@ const EditOrderModal: React.FC<EditOrderModalProps> = ({
                     <section className="space-y-3">
                       <div className="flex items-center gap-2 mb-1">
                         <Car className="text-violet-400" size={18} weight="duotone" />
-                        <h3 className="text-sm font-semibold text-white/80 uppercase tracking-wider">
+                        <h3 className="text-sm font-semibold text-foreground uppercase tracking-wider">
                           Информация об авто
                         </h3>
                       </div>
 
                       <div className="space-y-2">
-                        <label className="block text-xs text-white/50 mb-1">
+                        <label className="block text-xs text-muted-foreground mb-1">
                           Авто (номер / марка) <span className="text-red-400">*</span>
                         </label>
                         <input
@@ -471,29 +472,29 @@ const EditOrderModal: React.FC<EditOrderModalProps> = ({
                           value={carInfo}
                           onChange={(e) => setCarInfo(e.target.value)}
                           placeholder="1234 AB-7 / Toyota Camry"
-                          className="w-full px-4 py-2.5 rounded-xl bg-white/5 border border-white/10 text-white placeholder-white/30 text-sm focus:outline-none focus:border-violet-500/60 focus:bg-white/8 transition-all"
+                          className="w-full px-4 py-2.5 rounded-xl bg-muted/45 border border-border text-foreground placeholder:text-muted-foreground text-sm focus:outline-none focus:border-violet-500/60 focus:bg-muted/60 transition-all"
                         />
                       </div>
 
                       <div className="grid grid-cols-2 gap-2">
                         <div>
-                          <label className="block text-xs text-white/50 mb-1">Имя клиента</label>
+                          <label className="block text-xs text-muted-foreground mb-1">Имя клиента</label>
                           <input
                             type="text"
                             value={clientName}
                             onChange={(e) => setClientName(e.target.value)}
                             placeholder="Иван Иванов"
-                            className="w-full px-4 py-2.5 rounded-xl bg-white/5 border border-white/10 text-white placeholder-white/30 text-sm focus:outline-none focus:border-violet-500/60 transition-all"
+                            className="w-full px-4 py-2.5 rounded-xl bg-muted/45 border border-border text-foreground placeholder:text-muted-foreground text-sm focus:outline-none focus:border-violet-500/60 transition-all"
                           />
                         </div>
                         <div>
-                          <label className="block text-xs text-white/50 mb-1">Телефон</label>
+                          <label className="block text-xs text-muted-foreground mb-1">Телефон</label>
                           <input
                             type="tel"
                             value={clientPhone}
                             onChange={(e) => handlePhoneChange(e.target.value)}
                             placeholder="+375 (29) 123-45-67"
-                            className="w-full px-4 py-2.5 rounded-xl bg-white/5 border border-white/10 text-white placeholder-white/30 text-sm focus:outline-none focus:border-violet-500/60 transition-all"
+                            className="w-full px-4 py-2.5 rounded-xl bg-muted/45 border border-border text-foreground placeholder:text-muted-foreground text-sm focus:outline-none focus:border-violet-500/60 transition-all"
                           />
                         </div>
                       </div>
@@ -503,7 +504,7 @@ const EditOrderModal: React.FC<EditOrderModalProps> = ({
                     <section className="space-y-3">
                       <div className="flex items-center gap-2 mb-1">
                         <CalendarBlank className="text-violet-400" size={18} weight="duotone" />
-                        <h3 className="text-sm font-semibold text-white/80 uppercase tracking-wider">
+                        <h3 className="text-sm font-semibold text-foreground uppercase tracking-wider">
                           Бокс и даты
                         </h3>
                       </div>
@@ -518,7 +519,7 @@ const EditOrderModal: React.FC<EditOrderModalProps> = ({
                             className={`py-3 rounded-xl font-bold text-sm transition-all border ${
                               boxNumber === b
                                 ? "bg-violet-600 border-violet-500 text-white shadow-lg shadow-violet-900/40"
-                                : "bg-white/5 border-white/10 text-white/50 hover:bg-white/10"
+                                : "bg-muted/45 border-border text-muted-foreground hover:bg-muted"
                             }`}
                           >
                             Бокс {b}
@@ -529,7 +530,7 @@ const EditOrderModal: React.FC<EditOrderModalProps> = ({
                       {/* Date range */}
                       <div className="grid grid-cols-2 gap-2">
                         <div>
-                          <label className="block text-xs text-white/50 mb-1">
+                          <label className="block text-xs text-muted-foreground mb-1">
                             Дата начала <span className="text-red-400">*</span>
                           </label>
                           <input
@@ -539,11 +540,11 @@ const EditOrderModal: React.FC<EditOrderModalProps> = ({
                               setDateStart(e.target.value);
                               if (dateEnd < e.target.value) setDateEnd(e.target.value);
                             }}
-                            className="w-full px-3 py-2.5 rounded-xl bg-white/5 border border-white/10 text-white text-sm focus:outline-none focus:border-violet-500/60 transition-all [color-scheme:dark]"
+                            className="w-full px-3 py-2.5 rounded-xl bg-muted/45 border border-border text-foreground text-sm focus:outline-none focus:border-violet-500/60 transition-all [color-scheme:dark]"
                           />
                         </div>
                         <div>
-                          <label className="block text-xs text-white/50 mb-1">
+                          <label className="block text-xs text-muted-foreground mb-1">
                             Дата окончания <span className="text-red-400">*</span>
                           </label>
                           <input
@@ -551,7 +552,7 @@ const EditOrderModal: React.FC<EditOrderModalProps> = ({
                             value={dateEnd}
                             min={dateStart}
                             onChange={(e) => setDateEnd(e.target.value)}
-                            className="w-full px-3 py-2.5 rounded-xl bg-white/5 border border-white/10 text-white text-sm focus:outline-none focus:border-violet-500/60 transition-all [color-scheme:dark]"
+                            className="w-full px-3 py-2.5 rounded-xl bg-muted/45 border border-border text-foreground text-sm focus:outline-none focus:border-violet-500/60 transition-all [color-scheme:dark]"
                           />
                         </div>
                       </div>
@@ -564,7 +565,7 @@ const EditOrderModal: React.FC<EditOrderModalProps> = ({
                             initial={{ opacity: 0, height: 0 }}
                             animate={{ opacity: 1, height: "auto" }}
                             exit={{ opacity: 0, height: 0 }}
-                            className="flex items-center gap-2 px-3 py-2 rounded-xl bg-white/5 text-white/50 text-xs"
+                            className="flex items-center gap-2 px-3 py-2 rounded-xl bg-muted/45 text-muted-foreground text-xs"
                           >
                             <span className="animate-spin">⟳</span>
                             Проверка доступности…
@@ -611,7 +612,7 @@ const EditOrderModal: React.FC<EditOrderModalProps> = ({
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2">
                           <Tag className="text-violet-400" size={18} weight="duotone" />
-                          <h3 className="text-sm font-semibold text-white/80 uppercase tracking-wider">
+                          <h3 className="text-sm font-semibold text-foreground uppercase tracking-wider">
                             Услуги
                           </h3>
                         </div>
@@ -639,7 +640,7 @@ const EditOrderModal: React.FC<EditOrderModalProps> = ({
                               value={service.name}
                               onChange={(e) => updateService(idx, "name", e.target.value)}
                               placeholder={`Услуга ${idx + 1}`}
-                              className="flex-1 px-3 py-2.5 rounded-xl bg-white/5 border border-white/10 text-white placeholder-white/30 text-sm focus:outline-none focus:border-violet-500/60 transition-all"
+                              className="flex-1 px-3 py-2.5 rounded-xl bg-muted/45 border border-border text-foreground placeholder:text-muted-foreground text-sm focus:outline-none focus:border-violet-500/60 transition-all"
                             />
                             <input
                               type="number"
@@ -647,7 +648,7 @@ const EditOrderModal: React.FC<EditOrderModalProps> = ({
                               onChange={(e) => updateService(idx, "price", e.target.value)}
                               placeholder="Цена"
                               min="0"
-                              className="w-24 px-3 py-2.5 rounded-xl bg-white/5 border border-white/10 text-white placeholder-white/30 text-sm focus:outline-none focus:border-violet-500/60 transition-all"
+                              className="w-24 px-3 py-2.5 rounded-xl bg-muted/45 border border-border text-foreground placeholder:text-muted-foreground text-sm focus:outline-none focus:border-violet-500/60 transition-all"
                             />
                             {serviceItems.length > 1 && (
                               <button
@@ -664,7 +665,7 @@ const EditOrderModal: React.FC<EditOrderModalProps> = ({
 
                       {/* Total */}
                       <div className="flex justify-between items-center px-4 py-2.5 rounded-xl bg-violet-500/10 border border-violet-500/20">
-                        <span className="text-sm text-white/60">Итого</span>
+                        <span className="text-sm text-muted-foreground">Итого</span>
                         <span className="text-lg font-bold text-violet-300">
                           {totalPrice.toLocaleString("ru-RU")} BYN
                         </span>
@@ -676,7 +677,7 @@ const EditOrderModal: React.FC<EditOrderModalProps> = ({
                       <section className="space-y-4">
                         <div className="flex items-center gap-2">
                           <UserCircle className="text-violet-400" size={18} weight="duotone" />
-                          <h3 className="text-sm font-semibold text-white/80 uppercase tracking-wider">
+                          <h3 className="text-sm font-semibold text-foreground uppercase tracking-wider">
                             Исполнители
                           </h3>
                         </div>
@@ -686,9 +687,9 @@ const EditOrderModal: React.FC<EditOrderModalProps> = ({
                           return (
                             <div
                               key={service.id}
-                              className="p-3 rounded-xl bg-white/3 border border-white/8 space-y-2"
+                              className="p-3 rounded-xl bg-muted/40 border border-border space-y-2"
                             >
-                              <p className="text-xs font-semibold text-white/60 mb-2">
+                              <p className="text-xs font-semibold text-muted-foreground mb-2">
                                 {service.name || `Услуга ${sIdx + 1}`}
                               </p>
                               <div className="grid grid-cols-1 gap-1.5">
@@ -707,14 +708,14 @@ const EditOrderModal: React.FC<EditOrderModalProps> = ({
                                         className={`w-full flex items-center gap-2 px-3 py-2 rounded-lg text-sm transition-all text-left ${
                                           isSelected
                                             ? "bg-violet-500/20 border border-violet-500/40 text-white"
-                                            : "bg-white/5 border border-white/8 text-white/50 hover:bg-white/8"
+                                            : "bg-muted/45 border border-border text-muted-foreground hover:bg-muted/60"
                                         }`}
                                       >
                                         <span
                                           className={`w-4 h-4 rounded-full border-2 flex items-center justify-center shrink-0 ${
                                             isSelected
                                               ? "border-violet-400 bg-violet-500"
-                                              : "border-white/20"
+                                              : "border-border"
                                           }`}
                                         >
                                           {isSelected && (
@@ -740,9 +741,9 @@ const EditOrderModal: React.FC<EditOrderModalProps> = ({
                                               }
                                               placeholder="ЗП (оставьте пустым — укажете позже)"
                                               min="0"
-                                              className="w-full pl-3 pr-8 py-2 rounded-lg bg-white/5 border border-white/10 text-white placeholder-white/25 text-xs focus:outline-none focus:border-violet-500/50 transition-all"
+                                              className="w-full pl-3 pr-8 py-2 rounded-lg bg-muted/45 border border-border text-foreground placeholder:text-muted-foreground text-xs focus:outline-none focus:border-violet-500/50 transition-all"
                                             />
-                                            <span className="absolute right-3 top-1/2 -translate-y-1/2 text-white/30 text-xs">
+                                            <span className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground text-xs">
                                               BYN
                                             </span>
                                           </div>
@@ -762,7 +763,7 @@ const EditOrderModal: React.FC<EditOrderModalProps> = ({
                     <section className="space-y-3">
                       <div className="flex items-center gap-2">
                         <Buildings className="text-violet-400" size={18} weight="duotone" />
-                        <h3 className="text-sm font-semibold text-white/80 uppercase tracking-wider">
+                        <h3 className="text-sm font-semibold text-foreground uppercase tracking-wider">
                           Оплата
                         </h3>
                       </div>
@@ -776,7 +777,7 @@ const EditOrderModal: React.FC<EditOrderModalProps> = ({
                             className={`py-2.5 rounded-xl text-sm font-medium transition-all border ${
                               paymentType === pt
                                 ? "bg-violet-600 border-violet-500 text-white shadow-lg shadow-violet-900/30"
-                                : "bg-white/5 border-white/10 text-white/50 hover:bg-white/8"
+                                : "bg-muted/45 border-border text-muted-foreground hover:bg-muted/60"
                             }`}
                           >
                             {paymentLabels[pt]}
@@ -790,17 +791,17 @@ const EditOrderModal: React.FC<EditOrderModalProps> = ({
                           animate={{ opacity: 1, height: "auto" }}
                           exit={{ opacity: 0, height: 0 }}
                         >
-                          <label className="block text-xs text-white/50 mb-1">Организация</label>
+                          <label className="block text-xs text-muted-foreground mb-1">Организация</label>
                           <select
                             value={organizationId}
                             onChange={(e) => setOrganizationId(e.target.value)}
-                            className="w-full px-4 py-2.5 rounded-xl bg-white/5 border border-white/10 text-white text-sm focus:outline-none focus:border-violet-500/60 transition-all"
+                            className="w-full px-4 py-2.5 rounded-xl bg-muted/45 border border-border text-foreground text-sm focus:outline-none focus:border-violet-500/60 transition-all"
                           >
-                            <option value="" className="bg-[#1a1a2e]">
+                            <option value="" className="bg-popover">
                               Выберите организацию…
                             </option>
                             {organizations.map((org) => (
-                              <option key={org.id} value={org.id} className="bg-[#1a1a2e]">
+                              <option key={org.id} value={org.id} className="bg-popover">
                                 {org.name}
                               </option>
                             ))}
@@ -823,13 +824,13 @@ const EditOrderModal: React.FC<EditOrderModalProps> = ({
 
                     {/* Notes */}
                     <section>
-                      <label className="block text-xs text-white/50 mb-1">Заметки (необязательно)</label>
+                      <label className="block text-xs text-muted-foreground mb-1">Заметки (необязательно)</label>
                       <textarea
                         value={notes}
                         onChange={(e) => setNotes(e.target.value)}
                         rows={2}
                         placeholder="Дополнительная информация…"
-                        className="w-full px-4 py-2.5 rounded-xl bg-white/5 border border-white/10 text-white placeholder-white/30 text-sm focus:outline-none focus:border-violet-500/60 resize-none transition-all"
+                        className="w-full px-4 py-2.5 rounded-xl bg-muted/45 border border-border text-foreground placeholder:text-muted-foreground text-sm focus:outline-none focus:border-violet-500/60 resize-none transition-all"
                       />
                     </section>
                   </>
@@ -839,12 +840,12 @@ const EditOrderModal: React.FC<EditOrderModalProps> = ({
               </div>
 
               {/* Footer */}
-              <div className="px-5 py-4 border-t border-white/10 bg-[#0f0f14] flex gap-3">
+              <div className="px-5 py-4 border-t border-border bg-card flex gap-3">
                 <button
                   type="button"
                   onClick={onClose}
                   disabled={submitting || loading}
-                  className="flex-1 py-3.5 rounded-xl border border-white/15 bg-white/5 hover:bg-white/10 text-white/70 text-sm font-medium transition-all disabled:opacity-50"
+                  className="flex-1 py-3.5 rounded-xl border border-border bg-muted/45 hover:bg-muted text-muted-foreground text-sm font-medium transition-all disabled:opacity-50"
                 >
                   Отмена
                 </button>

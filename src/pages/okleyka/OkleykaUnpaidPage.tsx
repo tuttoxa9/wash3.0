@@ -224,7 +224,7 @@ const OkleykaUnpaidPage: React.FC = () => {
       {/* Header */}
       <div className="flex items-center gap-3">
         <div>
-          <h1 className="text-xl font-bold flex items-center gap-2">
+          <h1 className="surface-heading flex items-center gap-2">
             Неоплаченные услуги
             {state.unpaidWorkersCount > 0 && (
               <span className="text-xs font-bold bg-red-500 text-white px-2 py-0.5 rounded-full">

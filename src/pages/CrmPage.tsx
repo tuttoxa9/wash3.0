@@ -1,3 +1,5 @@
+import * as Dialog from "@radix-ui/react-dialog";
+import WorkspaceSwitcher from "@/components/layout/WorkspaceSwitcher";
 import type React from "react";
 import { useState, useEffect, useRef } from "react";
 import { useAuth } from "@/lib/context/AuthContext";
@@ -312,57 +314,50 @@ interface RightDrawerProps {
 }
 
 const RightDrawer: React.FC<RightDrawerProps> = ({ isOpen, onClose, title, children, footer, onDelete }) => {
+  const titleRef = useRef<HTMLHeadingElement>(null);
+  const returnFocus = useRef<HTMLElement | null>(null);
+
   return (
-    <AnimatePresence>
-      {isOpen && (
-        <>
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={onClose}
-            className="fixed inset-0 bg-black/50 z-50"
-          />
-          <motion.div
-            initial={{ x: "100%" }}
-            animate={{ x: 0 }}
-            exit={{ x: "100%" }}
-            transition={{ type: "spring", damping: 32, stiffness: 320 }}
-            className="fixed right-0 top-0 bottom-0 w-full sm:w-[500px] md:w-[580px] bg-zinc-950 text-white shadow-2xl z-[100] flex flex-col h-full overflow-hidden border-0"
-          >
-            <div className="flex items-center justify-between px-6 py-5 shrink-0">
-              <h3 className="text-base font-bold text-white tracking-tight">{title}</h3>
-              <div className="flex items-center gap-2">
-                {onDelete && (
-                  <button
-                    type="button"
-                    onClick={onDelete}
-                    className="p-1.5 rounded-lg bg-red-950/60 hover:bg-red-900/50 text-red-400 transition-colors"
-                    title="Удалить карточку"
-                  >
-                    <Trash2 className="w-5 h-5" />
-                  </button>
-                )}
-                <button
-                  onClick={onClose}
-                  className="p-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white/60 hover:text-white transition-colors"
-                >
-                  <X className="w-5 h-5" />
+    <Dialog.Root open={isOpen} onOpenChange={(open) => { if (!open) onClose(); }}>
+      <Dialog.Portal>
+        <Dialog.Overlay className="workspace-dialog-overlay" />
+        <Dialog.Content
+          className="crm-detail-drawer"
+          aria-describedby={undefined}
+          onOpenAutoFocus={(event) => {
+            returnFocus.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+            event.preventDefault();
+            titleRef.current?.focus();
+          }}
+          onCloseAutoFocus={(event) => {
+            if (returnFocus.current?.isConnected) {
+              event.preventDefault();
+              returnFocus.current.focus();
+            }
+          }}
+        >
+          <header className="flex items-center justify-between gap-3 p-4 border-b border-border shrink-0">
+            <Dialog.Title ref={titleRef} tabIndex={-1} className="text-lg font-semibold tracking-tight">{title}</Dialog.Title>
+            <div className="flex items-center gap-2">
+              {onDelete && (
+                <button type="button" onClick={onDelete} className="workspace-icon-button !text-destructive" aria-label="Удалить карточку">
+                  <Trash2 size={18} aria-hidden="true" />
                 </button>
-              </div>
+              )}
+              <Dialog.Close asChild>
+                <button type="button" className="workspace-icon-button" aria-label="Закрыть карточку">
+                  <X size={20} aria-hidden="true" />
+                </button>
+              </Dialog.Close>
             </div>
-            <div className="flex-1 overflow-y-auto overflow-x-hidden p-6 custom-scrollbar">
-              {children}
-            </div>
-            {footer && (
-              <div className="p-6 border-t border-zinc-900 shrink-0 bg-zinc-950">
-                {footer}
-              </div>
-            )}
-          </motion.div>
-        </>
-      )}
-    </AnimatePresence>
+          </header>
+          <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4 sm:px-5">
+            {children}
+          </div>
+          {footer && <div className="service-form-footer">{footer}</div>}
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog.Root>
   );
 };
 
@@ -377,91 +372,6 @@ const CrmPage: React.FC = () => {
   const [loginError, setLoginError] = useState("");
   const [viewMode, setViewMode] = useState<"gate" | "crm" | "settings">("gate");
   const [mobileViewLevel, setMobileViewLevel] = useState<"statuses" | "leads">("statuses");
-
-  // Refs for seamless mobile background video cross-fading
-  const videoARef = useRef<HTMLVideoElement>(null);
-  const videoBRef = useRef<HTMLVideoElement>(null);
-  const isFirstPlay = useRef(true);
-  const prevViewModeRef = useRef<string>("gate");
-
-  const handleTimeUpdateA = (e: React.SyntheticEvent<HTMLVideoElement>) => {
-    const videoA = e.currentTarget;
-    const videoB = videoBRef.current;
-    if (!videoB) return;
-    
-    const duration = videoA.duration;
-    const currentTime = videoA.currentTime;
-    if (!duration) return;
-    
-    const crossFadeDuration = 1.5;
-    const maxOpacity = 0.25;
-    
-    // First time load: fade in from 0
-    if (isFirstPlay.current && currentTime < 1.0) {
-      videoA.style.opacity = ((currentTime / 1.0) * maxOpacity).toString();
-      return;
-    } else if (isFirstPlay.current && currentTime >= 1.0) {
-      isFirstPlay.current = false;
-      videoA.style.opacity = maxOpacity.toString();
-    }
-    
-    // Near the end of video A: start playing B and cross-fade
-    if (currentTime > duration - crossFadeDuration) {
-      if (videoB.paused) {
-        videoB.currentTime = 0;
-        videoB.play().catch(() => {});
-      }
-      const progress = (currentTime - (duration - crossFadeDuration)) / crossFadeDuration;
-      videoA.style.opacity = (maxOpacity * (1 - progress)).toString();
-      videoB.style.opacity = (maxOpacity * progress).toString();
-    }
-  };
-
-  const handleEndedA = () => {
-    const videoA = videoARef.current;
-    const videoB = videoBRef.current;
-    if (!videoA || !videoB) return;
-    
-    videoA.pause();
-    videoA.currentTime = 0;
-    videoA.style.opacity = "0";
-    videoB.style.opacity = "0.25";
-  };
-
-  const handleTimeUpdateB = (e: React.SyntheticEvent<HTMLVideoElement>) => {
-    const videoB = e.currentTarget;
-    const videoA = videoARef.current;
-    if (!videoA) return;
-    
-    const duration = videoB.duration;
-    const currentTime = videoB.currentTime;
-    if (!duration) return;
-    
-    const crossFadeDuration = 1.5;
-    const maxOpacity = 0.25;
-    
-    // Near the end of video B: start playing A and cross-fade
-    if (currentTime > duration - crossFadeDuration) {
-      if (videoA.paused) {
-        videoA.currentTime = 0;
-        videoA.play().catch(() => {});
-      }
-      const progress = (currentTime - (duration - crossFadeDuration)) / crossFadeDuration;
-      videoB.style.opacity = (maxOpacity * (1 - progress)).toString();
-      videoA.style.opacity = (maxOpacity * progress).toString();
-    }
-  };
-
-  const handleEndedB = () => {
-    const videoB = videoBRef.current;
-    const videoA = videoARef.current;
-    if (!videoB || !videoA) return;
-    
-    videoB.pause();
-    videoB.currentTime = 0;
-    videoB.style.opacity = "0";
-    videoA.style.opacity = "0.25";
-  };
 
   // CRM Workspace states
   const [leads, setLeads] = useState<CRMLead[]>([]);
@@ -483,7 +393,7 @@ const CrmPage: React.FC = () => {
       if (saved.includes("1604871000636")) return "/wallpapers/dark.jpg";
       if (saved.includes("1634017851502")) return "/wallpapers/lavender.jpg";
     }
-    return WALLPAPERS[0].url;
+    return "none";
   });
 
   const [activeWallpaper, setActiveWallpaper] = useState<string>("none");
@@ -552,33 +462,7 @@ const CrmPage: React.FC = () => {
   }, [user]);
 
   // Сброс и мгновенный запуск видео при возвращении на экран входа/настроек
-  useEffect(() => {
-    if (viewMode === "gate" || viewMode === "settings") {
-      const videoA = videoARef.current;
-      const videoB = videoBRef.current;
-      
-      // Перезапускаем только если вернулись из самой CRM-ки
-      if (prevViewModeRef.current === "crm") {
-        isFirstPlay.current = true;
-        if (videoA) {
-          videoA.currentTime = 0;
-          videoA.style.opacity = "0.25"; // сразу даем видимость, не дожидаясь cross-fade
-          videoA.play().catch(() => {});
-        }
-        if (videoB) {
-          videoB.pause();
-          videoB.currentTime = 0;
-          videoB.style.opacity = "0";
-        }
-      } else {
-        // При переходе между gate и settings видео не прерывается, просто проверяем, что оно воспроизводится
-        if (videoA && videoA.paused && (!videoB || videoB.paused)) {
-          videoA.play().catch(() => {});
-        }
-      }
-    }
-    prevViewModeRef.current = viewMode;
-  }, [viewMode]);
+
 
   const loadLeads = async () => {
     setLoadingLeads(true);
@@ -1119,72 +1003,21 @@ const CrmPage: React.FC = () => {
     );
   }
 
-  // 1 & 2. GATE & SETTINGS VIEW (Общий экран входа и настроек для плавного видео-фона)
   if (viewMode === "gate" || viewMode === "settings") {
     return (
-      <div 
-        key="gate-settings-root"
-        className="min-h-screen flex items-center justify-center p-4 relative overflow-hidden bg-cover bg-center bg-black md:bg-[url('/wallpapers/detail.webp')]"
-      >
-        {/* Dark overlay for desktop wallpaper background */}
-        <div className="absolute inset-0 bg-black/60 pointer-events-none z-0 hidden md:block" />
-        {/* Background video A for mobile only */}
-        <video
-          ref={videoARef}
-          src="/main.mp4"
-          autoPlay
-          muted
-          playsInline
-          onTimeUpdate={handleTimeUpdateA}
-          onEnded={handleEndedA}
-          className="absolute inset-0 w-full h-full object-cover pointer-events-none z-0 block md:hidden transition-opacity duration-300"
-          style={{ opacity: 0 }}
-        />
-
-        {/* Background video B for mobile only */}
-        <video
-          ref={videoBRef}
-          src="/main.mp4"
-          muted
-          playsInline
-          onTimeUpdate={handleTimeUpdateB}
-          onEnded={handleEndedB}
-          className="absolute inset-0 w-full h-full object-cover pointer-events-none z-0 block md:hidden transition-opacity duration-300"
-          style={{ opacity: 0 }}
-        />
-        
-        {/* Dark overlay for mobile video background */}
-        <div className="absolute inset-0 bg-black/30 pointer-events-none z-[1] block md:hidden" />
-
-        <div className="absolute inset-0 bg-blue-500/5 dark:bg-blue-500/10 black:bg-blue-500/15 blur-[60px] rounded-full scale-[1.2] z-[-1] pointer-events-none"></div>
-        
+      <div className="workspace-entry">
         {viewMode === "gate" ? (
-          <div key="gate-card" className="w-full max-w-[280px] bg-white/10 dark:bg-black/40 backdrop-blur-[40px] backdrop-saturate-[1.2] rounded-3xl p-5 shadow-[0_25px_50px_-12px_rgba(0,0,0,0.5)] relative z-10 border-0 text-white flex flex-col gap-4">
-            
-            {/* Back to desktop */}
-            <a
-              href="/"
-              className="flex items-center gap-1.5 text-white/35 hover:text-white/70 transition-colors text-[10px] -mb-1 w-fit"
-              aria-label="Рабочий стол"
-            >
-              <ChevronLeft className="w-3 h-3" />
-              Рабочий стол
-            </a>
-
-            <div className="text-center">
-              <h1 className="text-base font-bold tracking-tight text-white/90">Detail Lab CRM</h1>
-              <p className="text-[9px] text-white/40 mt-1">Авторизация</p>
-            </div>
-
+          <section className="surface-panel workspace-entry-card" aria-labelledby="crm-entry-title">
+            <WorkspaceSwitcher workspace="crm" />
+            <h1 className="surface-heading" id="crm-entry-title">Detail Lab CRM</h1>
             {!user ? (
-              <form onSubmit={handleLoginSubmit} className="space-y-3">
+              <form onSubmit={handleLoginSubmit} className="workspace-entry-form">
                 <input
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   required
-                  placeholder="Email"
-                  className="w-full px-3.5 py-2 !bg-white/[0.04] dark:!bg-black/35 backdrop-blur-[12px] rounded-2xl text-white placeholder-white/20 text-xs focus:outline-none focus:ring-1 focus:ring-white/10 transition-all !border-0"
+                  placeholder="Email" aria-label="Email" autoComplete="username"
                 />
 
                 <input
@@ -1192,12 +1025,11 @@ const CrmPage: React.FC = () => {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   required
-                  placeholder="Пароль"
-                  className="w-full px-3.5 py-2 !bg-white/[0.04] dark:!bg-black/35 backdrop-blur-[12px] rounded-2xl text-white placeholder-white/20 text-xs focus:outline-none focus:ring-1 focus:ring-white/10 transition-all !border-0"
+                  placeholder="Пароль" aria-label="Пароль" autoComplete="current-password"
                 />
 
                 {loginError && (
-                  <div className="text-red-350 text-[10px] text-center bg-red-950/20 py-2 px-3 rounded-2xl border-0">
+                  <div className="text-sm text-destructive" role="alert">
                     {loginError}
                   </div>
                 )}
@@ -1205,40 +1037,38 @@ const CrmPage: React.FC = () => {
                 <button
                   type="submit"
                   disabled={loginLoading}
-                  className="w-full py-2 mt-1 bg-white/[0.14] hover:bg-white/[0.22] active:bg-white/[0.28] active:scale-[0.97] backdrop-blur-[8px] transition-all text-xs font-bold rounded-2xl text-white shadow-[inset_0_1px_0_0_rgba(255,255,255,0.15),0_4px_15px_rgba(0,0,0,0.2)] border-0"
+                  className="surface-button surface-button-primary w-full"
                 >
                   {loginLoading ? "Авторизация..." : "Войти в систему"}
                 </button>
               </form>
             ) : (
               <div className="space-y-3.5">
-                <div className="text-center !bg-white/[0.04] dark:!bg-black/35 backdrop-blur-[12px] p-3.5 rounded-2xl border-0">
-                  <h3 className="text-xs font-semibold text-white/95">Сессия активна</h3>
-                  <span className="text-[9px] text-white/50 block truncate mt-0.5">{user.email}</span>
+                <div className="bg-muted p-3.5 rounded-xl">
+                  <h3 className="text-sm font-semibold text-foreground">Сессия активна</h3>
+                  <span className="text-xs text-muted-foreground block truncate mt-0.5">{user.email}</span>
                 </div>
 
                 <div className="flex flex-col gap-2">
                   <button
                     onClick={() => setViewMode("crm")}
-                    className="w-full py-2 bg-white/[0.14] hover:bg-white/[0.22] active:bg-white/[0.28] active:scale-[0.97] backdrop-blur-[8px] transition-all text-xs font-bold rounded-2xl text-white shadow-[inset_0_1px_0_0_rgba(255,255,255,0.15),0_4px_15px_rgba(0,0,0,0.2)] border-0 flex items-center justify-center gap-1.5"
+                    className="surface-button surface-button-primary w-full"
                   >
-                    <LayoutDashboard className="w-3.5 h-3.5 text-white/90" />
+                    <LayoutDashboard className="w-3.5 h-3.5 " />
                     <span>Войти в CRM</span>
                   </button>
 
                   <button
                     onClick={() => setViewMode("settings")}
-                    className="w-full py-2 bg-white/[0.04] hover:bg-white/[0.08] active:bg-white/[0.1] active:scale-[0.97] backdrop-blur-[4px] transition-all text-xs font-bold rounded-2xl text-white/80 border-0 flex items-center justify-center gap-1.5"
+                    className="surface-button w-full"
                   >
-                    <Settings className="w-3.5 h-3.5 text-white/80" />
+                    <Settings className="w-3.5 h-3.5 " />
                     <span>Настройки</span>
                   </button>
 
-                  <div className="h-[1px] bg-white/10 my-0.5"></div>
-
                   <button
                     onClick={handleLogoutClick}
-                    className="w-full py-2 bg-red-500/[0.08] hover:bg-red-500/[0.16] active:bg-red-500/[0.22] active:scale-[0.97] backdrop-blur-[6px] transition-all text-xs font-bold rounded-2xl text-red-300 border-0 flex items-center justify-center gap-1.5"
+                    className="surface-button w-full text-destructive"
                   >
                     <LogOut className="w-3.5 h-3.5" />
                     <span>Выйти</span>
@@ -1246,9 +1076,9 @@ const CrmPage: React.FC = () => {
                 </div>
               </div>
             )}
-          </div>
+          </section>
         ) : (
-          <div key="settings-card" className="w-full max-w-[800px] mx-4 md:mx-auto bg-white/10 dark:bg-black/40 backdrop-blur-[40px] backdrop-saturate-[1.2] rounded-3xl p-5 md:p-7 shadow-[0_25px_50px_-12px_rgba(0,0,0,0.5)] relative z-10 border-0 text-white flex flex-col max-h-[85vh]">
+          <div key="settings-card" className="w-full max-w-[800px] mx-auto bg-zinc-950 border border-zinc-800 rounded-3xl p-5 md:p-7 shadow-xl text-white flex flex-col max-h-[86dvh]">
             
             <div className="flex items-center gap-2 mb-4 shrink-0">
               <button
@@ -1482,7 +1312,7 @@ const CrmPage: React.FC = () => {
   return (
     <div 
       key="crm-workspace-root"
-      className={`min-h-screen flex flex-col font-sans relative bg-black ${
+      className={`crm-workspace flex flex-col font-sans relative ${
         hasWallpaper ? "text-white" : "text-foreground bg-background"
       }`}
     >
@@ -1501,14 +1331,15 @@ const CrmPage: React.FC = () => {
       {/* Dark overlay for contrast */}
       {hasWallpaper && <div className="absolute inset-0 bg-black/85 pointer-events-none z-[1]" />}
       
-      <div className="flex-1 grid grid-cols-1 md:grid-cols-[260px_3fr_2fr] min-h-0 h-full relative z-10">
+      <div className="crm-columns flex-1 grid min-h-0 h-full relative z-10">
         
         {/* ЛЕВАЯ КОЛОНКА */}
-        <aside className={`hidden md:flex flex-col gap-6 p-6 shrink-0 h-screen sticky top-0 overflow-y-auto border-r ${
+        <aside className={`hidden md:flex flex-col gap-4 p-4 shrink-0 h-full min-h-0 overflow-y-auto border-r ${
           hasWallpaper 
             ? "bg-white/[0.06] backdrop-blur-2xl backdrop-brightness-[1.5] backdrop-saturate-[1.3] border-white/5" 
             : "bg-card border-border"
         }`}>
+          <WorkspaceSwitcher workspace="crm" />
           {/* Кнопка "Добавить лида" */}
           <button
             onClick={() => setIsAddDrawerOpen(true)}
@@ -1604,7 +1435,7 @@ const CrmPage: React.FC = () => {
         </aside>
 
         {/* ПРАВАЯ КОЛОНКА */}
-        <main className="flex-1 flex flex-col min-w-0 bg-transparent h-screen overflow-hidden">
+        <main className="flex-1 flex flex-col min-w-0 min-h-0 bg-transparent h-full overflow-hidden">
           
           {/* МОБИЛЬНОЕ МЕНЮ СТАТУСОВ (Показывается только если mobileViewLevel === "statuses") */}
           <div className={`md:hidden flex-1 flex-col ${mobileViewLevel === "statuses" ? "flex" : "hidden"} bg-transparent h-full overflow-y-auto custom-scrollbar`}>
@@ -1634,6 +1465,7 @@ const CrmPage: React.FC = () => {
             </div>
 
             <div className="px-5 pb-6 space-y-4">
+              <WorkspaceSwitcher workspace="crm" />
               <div className="space-y-2.5">
                 <h3 className={`text-[10px] font-bold tracking-widest uppercase px-1 ${hasWallpaper ? "text-white/40" : "text-muted-foreground/85"}`}>Основные</h3>
                 <div className="flex flex-col gap-2">
@@ -1830,7 +1662,7 @@ const CrmPage: React.FC = () => {
             ) : (
               <div className="space-y-8">
                 
-                <div className={`hidden md:grid grid-cols-[45px_1.1fr_1.4fr_1fr_1.3fr_1.1fr_2fr_1fr] gap-4 px-5 text-[10px] font-bold uppercase tracking-wider select-none shrink-0 border-b pb-2 ${
+                <div className={`hidden lg:grid grid-cols-[24px_minmax(0,1.1fr)_minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,1.2fr)_minmax(0,1.1fr)_minmax(0,1.6fr)_minmax(0,1fr)] gap-4 px-5 text-[10px] font-bold uppercase tracking-wider select-none shrink-0 border-b pb-2 ${
                   hasWallpaper ? "text-white/95 border-white/10" : "text-muted-foreground border-border"
                 }`}>
                   <span>Ист.</span>
@@ -1860,15 +1692,19 @@ const CrmPage: React.FC = () => {
                           return (
                             <div key={lead.id}>
                               
-                              {/* ДЕСКТОПНЫЙ РЯД */}
+                              {/* Карточка клиента в таблице */}
                               <div
-                                onClick={() => {
-                                  setSelectedLead(lead);
-                                  if (window.innerWidth < 768) {
-                                    setIsDetailOpen(true);
+                                role="button"
+                                tabIndex={0}
+                                aria-label={`Открыть карточку: ${lead.name}`}
+                                onClick={() => setSelectedLead(lead)}
+                                onKeyDown={(event) => {
+                                  if (event.key === "Enter" || event.key === " ") {
+                                    event.preventDefault();
+                                    event.currentTarget.click();
                                   }
                                 }}
-                                className={`hidden md:grid grid-cols-[45px_1.1fr_1.4fr_1fr_1.3fr_1.1fr_2fr_1fr] gap-4 items-center px-5 py-3.5 border rounded-xl transition-all duration-150 cursor-pointer shadow-sm ${
+                                className={`hidden lg:grid grid-cols-[24px_minmax(0,1.1fr)_minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,1.2fr)_minmax(0,1.1fr)_minmax(0,1.6fr)_minmax(0,1fr)] gap-4 items-center px-5 py-3.5 border rounded-xl transition-all duration-150 cursor-pointer shadow-sm ${
                                   selectedLead?.id === lead.id 
                                     ? (hasWallpaper 
                                       ? "bg-indigo-950/75 border-indigo-400/50 ring-1 ring-indigo-400/30 shadow-lg backdrop-blur-xl text-white" 
@@ -1925,13 +1761,22 @@ const CrmPage: React.FC = () => {
                                 </span>
                               </div>
 
-                              {/* МОБИЛЬНАЯ КАРТОЧКА (Elegant Modern Design) */}
+                              {/* Карточка клиента на компактном экране */}
                               <div
+                                role="button"
+                                tabIndex={0}
+                                aria-label={`Открыть карточку: ${lead.name}`}
+                                onKeyDown={(event) => {
+                                  if (event.key === "Enter" || event.key === " ") {
+                                    event.preventDefault();
+                                    event.currentTarget.click();
+                                  }
+                                }}
                                 onClick={() => {
                                   setSelectedLead(lead);
                                   setIsDetailOpen(true);
                                 }}
-                                className={`md:hidden p-4 rounded-3xl border transition-all flex flex-col gap-4 cursor-pointer relative overflow-hidden group shadow-sm ${
+                                className={`lg:hidden p-4 rounded-2xl border transition-colors flex flex-col gap-3 cursor-pointer relative overflow-hidden group shadow-sm ${
                                   hasWallpaper
                                     ? "bg-white/10 hover:bg-white/[0.15] border-white/20 backdrop-blur-3xl backdrop-brightness-125 text-white"
                                     : "bg-card border-border/40 text-foreground hover:shadow-md"
@@ -2037,7 +1882,7 @@ const CrmPage: React.FC = () => {
         </main>
 
         {/* ДЕСКТОПНАЯ ПАНЕЛЬ КЛИЕНТА / СВОДКА */}
-        <aside className={`hidden md:flex flex-col shrink-0 h-screen sticky top-0 overflow-hidden border-0 ${
+        <aside className={`hidden lg:flex flex-col shrink-0 h-full min-h-0 overflow-hidden border-l border-border ${
           hasWallpaper 
             ? "bg-zinc-950 text-white" 
             : "bg-card text-foreground"
@@ -2415,35 +2260,35 @@ const CrmPage: React.FC = () => {
         <form onSubmit={handleAddLeadSubmit} className="space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="text-[10px] text-white/60 block mb-1">Имя клиента *</label>
+              <label className="text-[10px] text-muted-foreground block mb-1">Имя клиента *</label>
               <input
                 type="text"
                 value={newLeadForm.name}
                 onChange={(e) => setNewLeadForm(prev => ({ ...prev, name: e.target.value }))}
                 required
-                className="w-full px-3 py-2 !bg-white/[0.04] text-white placeholder-white/20 !border-0 focus:!bg-white/[0.08] focus:ring-1 focus:ring-white/10 rounded-xl text-xs focus:outline-none transition-colors"
+                className="w-full px-3 py-2 bg-background text-foreground placeholder:text-muted-foreground border border-input focus:bg-card focus:ring-1 focus:ring-primary/40 rounded-xl text-xs focus:outline-none transition-colors"
               />
             </div>
             <div>
-              <label className="text-[10px] text-white/60 block mb-1">Телефон *</label>
+              <label className="text-[10px] text-muted-foreground block mb-1">Телефон *</label>
               <input
                 type="text"
                 value={newLeadForm.phone}
                 onChange={(e) => setNewLeadForm(prev => ({ ...prev, phone: formatBYPhone(e.target.value) }))}
                 maxLength={19}
                 required
-                className="w-full px-3 py-2 !bg-white/[0.04] text-white placeholder-white/20 !border-0 focus:!bg-white/[0.08] focus:ring-1 focus:ring-white/10 rounded-xl text-xs font-mono focus:outline-none transition-colors"
+                className="w-full px-3 py-2 bg-background text-foreground placeholder:text-muted-foreground border border-input focus:bg-card focus:ring-1 focus:ring-primary/40 rounded-xl text-xs font-mono focus:outline-none transition-colors"
               />
             </div>
           </div>
 
           <div>
-            <label className="text-[10px] text-white/60 block mb-1">Автомобиль</label>
+            <label className="text-[10px] text-muted-foreground block mb-1">Автомобиль</label>
             <input
               type="text"
               value={newLeadForm.car}
               onChange={(e) => setNewLeadForm(prev => ({ ...prev, car: e.target.value }))}
-              className="w-full px-3 py-2 !bg-white/[0.04] text-white placeholder-white/20 !border-0 focus:!bg-white/[0.08] focus:ring-1 focus:ring-white/10 rounded-xl text-xs focus:outline-none transition-colors"
+              className="w-full px-3 py-2 bg-background text-foreground placeholder:text-muted-foreground border border-input focus:bg-card focus:ring-1 focus:ring-primary/40 rounded-xl text-xs focus:outline-none transition-colors"
             />
           </div>
 
@@ -2465,13 +2310,13 @@ const CrmPage: React.FC = () => {
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="text-[10px] text-white/50 block mb-0.5 font-semibold">Услуга</label>
+              <label className="text-[10px] text-muted-foreground block mb-0.5 font-semibold">Услуга</label>
               <input
                 type="text"
                 value={newLeadForm.service || ""}
                 onChange={(e) => setNewLeadForm(prev => ({ ...prev, service: e.target.value }))}
                 list="service-names"
-                className="w-full px-2.5 py-1.5 bg-zinc-900 text-white placeholder-white/20 !border-0 rounded-lg text-xs focus:outline-none transition-colors"
+                className="w-full px-2.5 py-1.5 bg-muted text-foreground placeholder:text-muted-foreground border border-input rounded-lg text-xs focus:outline-none transition-colors"
               />
               <datalist id="service-names">
                 {appState.services.map(s => (
@@ -2480,12 +2325,12 @@ const CrmPage: React.FC = () => {
               </datalist>
             </div>
             <div>
-              <label className="text-[10px] text-white/50 block mb-0.5 font-semibold">Стоимость (BYN)</label>
+              <label className="text-[10px] text-muted-foreground block mb-0.5 font-semibold">Стоимость (BYN)</label>
               <input
                 type="number"
                 value={newLeadForm.price || ""}
                 onChange={(e) => setNewLeadForm(prev => ({ ...prev, price: Number(e.target.value) }))}
-                className="w-full px-2.5 py-1.5 bg-zinc-900 text-white placeholder-white/20 !border-0 rounded-lg text-xs focus:outline-none transition-colors font-semibold"
+                className="w-full px-2.5 py-1.5 bg-muted text-foreground placeholder:text-muted-foreground border border-input rounded-lg text-xs focus:outline-none transition-colors font-semibold"
               />
             </div>
           </div>
@@ -2504,13 +2349,13 @@ const CrmPage: React.FC = () => {
           />
 
           <div>
-            <label className="text-[10px] text-white/50 block mb-0.5 font-semibold">Заметки / Комментарий</label>
+            <label className="text-[10px] text-muted-foreground block mb-0.5 font-semibold">Заметки / Комментарий</label>
             <textarea
               placeholder="Опишите детали запроса клиента..."
               value={newLeadForm.notes}
               onChange={(e) => setNewLeadForm(prev => ({ ...prev, notes: e.target.value }))}
               rows={4}
-              className="w-full px-2.5 py-1.5 bg-zinc-900 text-white placeholder-white/20 !border-0 rounded-lg text-xs resize-none focus:outline-none transition-colors"
+              className="w-full px-2.5 py-1.5 bg-muted text-foreground placeholder:text-muted-foreground border border-input rounded-lg text-xs resize-none focus:outline-none transition-colors"
             />
           </div>
 
@@ -2518,7 +2363,7 @@ const CrmPage: React.FC = () => {
             <button
               type="button"
               onClick={() => setIsAddDrawerOpen(false)}
-              className="flex-1 h-10 bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-semibold rounded-lg"
+              className="flex-1 h-10 bg-muted hover:bg-secondary text-foreground text-xs font-semibold rounded-lg"
             >
               Отмена
             </button>
@@ -2545,7 +2390,7 @@ const CrmPage: React.FC = () => {
             <button
               type="button"
               onClick={handleUpdateLead}
-              className="w-full py-2.5 bg-gradient-to-r from-indigo-600 to-blue-500 hover:from-indigo-500 hover:to-blue-400 text-white font-bold rounded-lg active:scale-[0.98] transition-all text-xs shadow-md border-0"
+              className="w-full py-2.5 bg-primary hover:bg-primary/90 text-primary-foreground font-bold rounded-lg active:scale-[0.98] transition-all text-xs shadow-md border-0"
             >
               Сохранить изменения
             </button>
@@ -2566,7 +2411,7 @@ const CrmPage: React.FC = () => {
                     placeholder="ФИО клиента"
                     value={detailForm.name}
                     onChange={(e) => setDetailForm(prev => prev ? ({ ...prev, name: e.target.value }) : null)}
-                    className="w-full px-3.5 py-3 bg-muted/40 hover:bg-muted/60 text-white placeholder-white/20 border border-border/50 rounded-xl text-sm focus:outline-none focus:border-primary/50 transition-colors font-medium"
+                    className="w-full px-3.5 py-3 bg-muted/40 hover:bg-muted/60 text-foreground placeholder:text-muted-foreground border border-border/50 rounded-xl text-sm focus:outline-none focus:border-primary/50 transition-colors font-medium"
                   />
                   <div className="flex items-center gap-2.5">
                     <input
@@ -2575,12 +2420,12 @@ const CrmPage: React.FC = () => {
                       value={detailForm.phone}
                       onChange={(e) => setDetailForm(prev => prev ? ({ ...prev, phone: formatBYPhone(e.target.value) }) : null)}
                       maxLength={19}
-                      className="flex-1 min-w-0 px-3.5 py-3 bg-muted/40 hover:bg-muted/60 text-white placeholder-white/20 border border-border/50 rounded-xl text-sm font-mono focus:outline-none focus:border-primary/50 transition-colors"
+                      className="flex-1 min-w-0 px-3.5 py-3 bg-muted/40 hover:bg-muted/60 text-foreground placeholder:text-muted-foreground border border-border/50 rounded-xl text-sm font-mono focus:outline-none focus:border-primary/50 transition-colors"
                     />
                     <button
                       type="button"
                       onClick={() => handleCopyPhone(detailForm.phone)}
-                      className="w-11 h-11 rounded-xl bg-muted/40 hover:bg-muted/80 text-white/70 hover:text-white transition-all shrink-0 border border-border/50 flex items-center justify-center"
+                      className="w-11 h-11 rounded-xl bg-muted/40 hover:bg-muted/80 text-muted-foreground hover:text-foreground transition-all shrink-0 border border-border/50 flex items-center justify-center"
                       title="Копировать телефон"
                     >
                       <Copy className="w-4 h-4 shrink-0" />
@@ -2631,14 +2476,14 @@ const CrmPage: React.FC = () => {
 
               {/* Детали визита */}
               <div className="space-y-3 pt-3">
-                <label className="text-[10px] font-bold text-white/50 uppercase tracking-wider block pl-1">Детали визита</label>
+                <label className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider block pl-1">Детали визита</label>
                 <div className="grid grid-cols-2 gap-3">
                   <input
                     type="text"
                     placeholder="Автомобиль"
                     value={detailForm.car || ""}
                     onChange={(e) => setDetailForm(prev => prev ? ({ ...prev, car: e.target.value }) : null)}
-                    className="w-full px-3.5 py-3 bg-white/5 hover:bg-white/10 text-white placeholder-white/20 border border-white/10 rounded-xl text-sm focus:outline-none focus:border-indigo-500/50 transition-colors"
+                    className="w-full px-3.5 py-3 bg-muted hover:bg-secondary text-foreground placeholder:text-muted-foreground border border-border rounded-xl text-sm focus:outline-none focus:border-primary/50 transition-colors"
                   />
                   <div className="relative">
                     <input
@@ -2646,9 +2491,9 @@ const CrmPage: React.FC = () => {
                       placeholder="Стоимость"
                       value={detailForm.price || ""}
                       onChange={(e) => setDetailForm(prev => prev ? ({ ...prev, price: Number(e.target.value) }) : null)}
-                      className="w-full px-3.5 py-3 bg-white/5 hover:bg-white/10 text-white placeholder-white/20 border border-white/10 rounded-xl text-sm focus:outline-none focus:border-indigo-500/50 transition-colors font-semibold pr-10"
+                      className="w-full px-3.5 py-3 bg-muted hover:bg-secondary text-foreground placeholder:text-muted-foreground border border-border rounded-xl text-sm focus:outline-none focus:border-primary/50 transition-colors font-semibold pr-10"
                     />
-                    <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[12px] font-bold text-white/40">BYN</span>
+                    <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[12px] font-bold text-muted-foreground">BYN</span>
                   </div>
                 </div>
                 <input
@@ -2657,7 +2502,7 @@ const CrmPage: React.FC = () => {
                   value={detailForm.service || ""}
                   onChange={(e) => setDetailForm(prev => prev ? ({ ...prev, service: e.target.value }) : null)}
                   list="service-names-edit"
-                  className="w-full px-3.5 py-3 bg-white/5 hover:bg-white/10 text-white placeholder-white/20 border border-white/10 rounded-xl text-sm focus:outline-none focus:border-indigo-500/50 transition-colors"
+                  className="w-full px-3.5 py-3 bg-muted hover:bg-secondary text-foreground placeholder:text-muted-foreground border border-border rounded-xl text-sm focus:outline-none focus:border-primary/50 transition-colors"
                 />
                 <datalist id="service-names-edit">
                   {appState.services.map(s => (
@@ -2697,8 +2542,8 @@ const CrmPage: React.FC = () => {
               </div>
 
               {/* Планирование следующего шага */}
-              <div className="p-4 bg-white/5 border border-white/10 rounded-2xl space-y-3 mt-4">
-                <span className="text-[11px] font-bold text-white uppercase tracking-wider flex items-center gap-1.5">
+              <div className="p-4 bg-muted border border-border rounded-2xl space-y-3 mt-4">
+                <span className="text-[11px] font-bold text-foreground uppercase tracking-wider flex items-center gap-1.5">
                   <Clock className="w-3.5 h-3.5 text-indigo-400" />
                   <span>Следующий шаг визита/звонка</span>
                 </span>
@@ -2710,7 +2555,7 @@ const CrmPage: React.FC = () => {
                       value={nextStepDateInput}
                       onChange={(e) => setNextStepDateInput(e.target.value)}
                       onClick={(e) => e.currentTarget.showPicker && e.currentTarget.showPicker()}
-                      className="w-full px-3.5 py-2.5 bg-zinc-900 border border-white/10 rounded-xl text-[13px] text-white focus:outline-none focus:border-indigo-500/50 appearance-none"
+                      className="w-full px-3.5 py-2.5 bg-muted border border-border rounded-xl text-[13px] text-foreground focus:outline-none focus:border-primary/50 appearance-none"
                     />
                   </div>
                   <div className="relative">
@@ -2719,14 +2564,14 @@ const CrmPage: React.FC = () => {
                       value={nextStepTimeInput}
                       onChange={(e) => setNextStepTimeInput(e.target.value)}
                       onClick={(e) => e.currentTarget.showPicker && e.currentTarget.showPicker()}
-                      className="w-full px-3.5 py-2.5 bg-zinc-900 border border-white/10 rounded-xl text-[13px] text-white focus:outline-none focus:border-indigo-500/50 appearance-none"
+                      className="w-full px-3.5 py-2.5 bg-muted border border-border rounded-xl text-[13px] text-foreground focus:outline-none focus:border-primary/50 appearance-none"
                     />
                   </div>
                 </div>
 
                 {nextStepDateInput && (
-                  <div className="pt-3.5 border-t border-white/10 space-y-3">
-                    <label className="text-[11px] text-white/50 font-semibold uppercase tracking-wider">Напоминания в Telegram</label>
+                  <div className="pt-3.5 border-t border-border space-y-3">
+                    <label className="text-[11px] text-muted-foreground font-semibold uppercase tracking-wider">Напоминания в Telegram</label>
                     <div className="flex items-center gap-4">
                       {[10, 20, 30].map(minutes => {
                         const checked = detailForm.notifyBefore?.includes(minutes) || false;
@@ -2736,7 +2581,7 @@ const CrmPage: React.FC = () => {
                             checked={checked}
                             onChange={() => handleToggleNotifyBefore(minutes)}
                             label={`За ${minutes} мин.`}
-                            textClassName="text-white/80 font-medium text-[13px]"
+                            textClassName="text-foreground font-medium text-[13px]"
                           />
                         );
                       })}
@@ -2749,7 +2594,7 @@ const CrmPage: React.FC = () => {
 
               {/* Поле заметки */}
               <div className="space-y-2 pt-3">
-                <label className="text-[11px] font-bold text-white/50 uppercase tracking-wider pl-1 flex items-center gap-1.5">
+                <label className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider pl-1 flex items-center gap-1.5">
                   <FileText className="w-3.5 h-3.5" />
                   <span>Заметка</span>
                 </label>
@@ -2758,13 +2603,13 @@ const CrmPage: React.FC = () => {
                   onChange={(e) => setDetailForm(prev => prev ? ({ ...prev, notes: e.target.value }) : null)}
                   placeholder="Введите заметку..."
                   rows={3}
-                  className="w-full px-3.5 py-3 bg-white/5 hover:bg-white/10 text-white placeholder-white/20 border border-white/10 rounded-xl text-sm resize-none focus:outline-none focus:border-indigo-500/50 transition-colors font-medium"
+                  className="w-full px-3.5 py-3 bg-muted hover:bg-secondary text-foreground placeholder:text-muted-foreground border border-border rounded-xl text-sm resize-none focus:outline-none focus:border-primary/50 transition-colors font-medium"
                 />
               </div>
 
               {/* История изменений */}
               <div className="space-y-3 pt-5 pb-4">
-                <span className="text-[11px] font-bold text-white/50 uppercase tracking-wider pl-1 flex items-center gap-1.5">
+                <span className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider pl-1 flex items-center gap-1.5">
                   <History className="w-3.5 h-3.5" />
                   <span>История операций</span>
                 </span>
@@ -2787,7 +2632,7 @@ const CrmPage: React.FC = () => {
                             {icon}
                           </div>
                           <div className="flex-1 min-w-0 pt-0.5">
-                            <p className="leading-snug text-white/90 font-medium">{entry.text}</p>
+                            <p className="leading-snug text-foreground font-medium">{entry.text}</p>
                             <span className="text-[10.5px] text-muted-foreground font-medium block mt-1">
                               {date} в {time} {entry.author ? `• ${entry.author.split("@")[0]}` : ""}
                             </span>

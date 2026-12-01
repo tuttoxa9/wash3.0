@@ -490,10 +490,10 @@ export default function PayoutsPage() {
     <div className="p-4 sm:p-6 lg:p-8 max-w-5xl mx-auto space-y-6 animate-in fade-in duration-500">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-bold flex items-center gap-2">
+          <h1 className="surface-heading flex items-center gap-2">
             <WalletCards className="w-6 h-6 text-primary" />
             Выплаты сотрудникам
-          </h2>
+          </h1>
           <p className="text-muted-foreground text-sm mt-1">
             Быстрая выдача средств из кассы смены или из сейфа
           </p>

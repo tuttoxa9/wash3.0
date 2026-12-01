@@ -5,42 +5,42 @@ import { useAuth } from "@/lib/context/AuthContext";
 import { dailyReportService } from "@/lib/services/supabaseService";
 import type { ThemeMode } from "@/lib/types";
 import {
-  Archive,
-  BarChart,
-  BarChart3,
-  Clipboard,
   Download,
+  Droplets,
   HelpCircle,
   History,
-  Home,
-  LayoutDashboard,
   LogOut,
   Moon,
-  Sun,
   Plus,
-  Settings,
   StickyNote,
-  WalletCards,
+  Sun,
   Trash2,
   X,
-  Layers,
 } from "lucide-react";
 import type React from "react";
 import { useState, useEffect } from "react";
 import { NavLink } from "react-router-dom";
+import WorkspaceSwitcher from "./WorkspaceSwitcher";
+import { workspaces } from "./workspaceNavigation";
 import ChangelogModal from "../ui/ChangelogModal";
 import HelpModal from "../ui/HelpModal";
 import { CURRENT_VERSION } from "@/lib/changelog";
 import { toast } from "sonner";
 
 interface SidebarProps {
+  workspace: "wash" | "okleyka";
+  outstandingCount: number;
   isMobileOpen: boolean;
-  toggleMobileSidebar: () => void;
+  closeMobileMenu: () => void;
+  restoreMenuFocus: () => void;
 }
 
 const Sidebar: React.FC<SidebarProps> = ({
+  workspace,
+  outstandingCount,
   isMobileOpen,
-  toggleMobileSidebar,
+  closeMobileMenu,
+  restoreMenuFocus,
 }) => {
   const { state, dispatch } = useAppContext();
   const { logout } = useAuth();
@@ -212,109 +212,51 @@ const Sidebar: React.FC<SidebarProps> = ({
     }
   };
 
+  const isWash = workspace === "wash";
+  const { links } = workspaces[workspace];
+  const badgeRoute = isWash ? "/wash/services" : "/okleyka/unpaid";
+  const badgeCount = isWash ? uncalculatedCount : outstandingCount;
+
   const sidebarContent = (
     <div className="flex flex-col h-full relative w-full">
-      {/* Шапка сайдбара */}
-      <div className="flex items-center justify-between mb-6 sm:mb-8 md:px-3 md:mt-2 relative">
-        <div className="flex items-center justify-start relative group">
-          <div className="absolute inset-0 bg-blue-500/10 dark:bg-blue-500/30 black:bg-blue-500/50 blur-[25px] rounded-full scale-[1.3] md:scale-[1.6] z-[-1] pointer-events-none translate-y-1 md:translate-y-2 opacity-100 dark:opacity-40 transition-opacity duration-1000 ease-in"></div>
-          <div className="bg-transparent dark:bg-transparent black:bg-zinc-950 px-3 py-1.5 rounded-xl shadow-sm dark:shadow-none border border-transparent dark:border-transparent black:border-zinc-800/50 transition-colors select-none pointer-events-none relative z-10">
-            <img src="/logo.png" alt="Detail Lab" className="h-6 md:h-7 w-auto object-contain select-none pointer-events-none" draggable="false" />
-          </div>
+      <div className="workspace-sidebar-heading">
+        <div className="workspace-brand">
+          <span className="workspace-brand-mark"><Droplets size={18} aria-hidden="true" /></span>
+          <span>Detail Lab</span>
         </div>
-        <button
-          onClick={toggleMobileSidebar}
-          className="mobile-button p-2 rounded-lg hover:bg-secondary md:hidden touch-manipulation active:scale-95 transition-transform"
-          aria-label="Закрыть меню"
-        >
-          <X className="w-5 h-5" />
+        <button type="button" onClick={closeMobileMenu} className="workspace-icon-button md:hidden" aria-label="Закрыть меню">
+          <X size={20} aria-hidden="true" />
         </button>
       </div>
+      <div className="hidden md:block workspace-switcher-wrapper">
+        <WorkspaceSwitcher workspace={workspace} />
+      </div>
+      <nav className="workspace-mobile-switcher" aria-label="Разделы Detail Lab">
+        {Object.values(workspaces).map(({ to, label, icon: Icon }) => (
+          <NavLink key={to} to={to} onClick={closeMobileMenu}>
+            <Icon size={16} aria-hidden="true" />
+            <span>{label}</span>
+          </NavLink>
+        ))}
+      </nav>
 
-      {/* Навигация */}
-      <nav className="flex-1 space-y-2 overflow-y-auto overflow-x-hidden min-h-0 custom-scrollbar pr-1">
-        <NavLink
-          to="/wash"
-          className={({ isActive }) =>
-            `sidebar-link ${isActive ? "active" : ""}`
-          }
-          end
-          onClick={() => isMobileOpen && toggleMobileSidebar()}
-        >
-          <Home className="w-5 h-5" />
-          <span>Главная</span>
-        </NavLink>
+      <nav className="workspace-sidebar-nav" aria-label={workspaces[workspace].label}>
+        {links.map(({ to, label, icon: Icon }) => (
+          <NavLink key={to} to={to} end onClick={closeMobileMenu} className="workspace-sidebar-link">
+            <Icon size={18} aria-hidden="true" />
+            <span>{label}</span>
+            {to === badgeRoute && badgeCount > 0 && <span className="workspace-sidebar-badge">{badgeCount > 99 ? "99+" : badgeCount}</span>}
+          </NavLink>
+        ))}
 
-        <NavLink
-          to="/wash/records"
-          className={({ isActive }) =>
-            `sidebar-link ${isActive ? "active" : ""}`
-          }
-          onClick={() => isMobileOpen && toggleMobileSidebar()}
-        >
-          <Clipboard className="w-5 h-5" />
-          <span>Записи</span>
-        </NavLink>
-        <NavLink
-          to="/wash/reports"
-          className={({ isActive }) =>
-            `sidebar-link ${isActive ? "active" : ""}`
-          }
-          onClick={() => isMobileOpen && toggleMobileSidebar()}
-        >
-          <BarChart className="w-5 h-5" />
-          <span>Отчеты</span>
-        </NavLink>
-
-        <NavLink
-          to="/wash/payouts"
-          className={({ isActive }) =>
-            `sidebar-link ${isActive ? "active" : ""}`
-          }
-          onClick={() => isMobileOpen && toggleMobileSidebar()}
-        >
-          <WalletCards className="w-5 h-5" />
-          <span>Выплаты</span>
-        </NavLink>
-
-        <NavLink
-          to="/wash/services"
-          className={({ isActive }) =>
-            `sidebar-link flex items-center justify-between ${isActive ? "active" : ""}`
-          }
-          onClick={() => isMobileOpen && toggleMobileSidebar()}
-        >
-          <div className="flex items-center gap-3">
-            <Layers className="w-5 h-5" />
-            <span>Услуги</span>
-          </div>
-          {uncalculatedCount > 0 && (
-            <span className="flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-[10px] font-bold text-white animate-pulse shrink-0">
-              {uncalculatedCount}
-            </span>
-          )}
-        </NavLink>
-
-
-
-        <NavLink
-          to="/wash/settings"
-          className={({ isActive }) =>
-            `sidebar-link ${isActive ? "active" : ""}`
-          }
-          onClick={() => isMobileOpen && toggleMobileSidebar()}
-        >
-          <Settings className="w-5 h-5" />
-          <span>Настройки</span>
-        </NavLink>
-
+        {isWash && (<>
         {/* Справка и Инструкции */}
         <button
           onClick={() => {
             setIsHelpModalOpen(true);
-            if (isMobileOpen) toggleMobileSidebar();
+            if (isMobileOpen) closeMobileMenu();
           }}
-          className="sidebar-link w-full text-left"
+          className="workspace-sidebar-link w-full text-left"
         >
           <HelpCircle className="w-5 h-5" />
           <span>Справка</span>
@@ -328,9 +270,9 @@ const Sidebar: React.FC<SidebarProps> = ({
               return;
             }
             setIsNotesModalOpen(true);
-            if (isMobileOpen) toggleMobileSidebar();
+            if (isMobileOpen) closeMobileMenu();
           }}
-          className="md:hidden w-full flex items-center justify-between p-3 rounded-xl hover:bg-secondary/80 transition-colors text-[hsl(var(--sidebar-foreground))] text-sm group"
+          className="workspace-sidebar-link md:hidden w-full justify-between group"
         >
           <div className="flex items-center gap-3">
             <StickyNote className="w-5 h-5 opacity-80 group-hover:opacity-100 transition-opacity" />
@@ -346,7 +288,7 @@ const Sidebar: React.FC<SidebarProps> = ({
         </button>
 
         {/* Заметки смены - Desktop View (Preview block) */}
-        <div className="hidden md:block mt-6 px-1">
+        <div className="hidden md:block mt-5">
           <div className="flex items-center justify-between mb-2 px-2">
             <h3 className="text-xs font-bold text-muted-foreground uppercase tracking-wider flex items-center gap-2">
               <StickyNote className="w-3.5 h-3.5" />
@@ -387,12 +329,13 @@ const Sidebar: React.FC<SidebarProps> = ({
             )}
           </div>
         </div>
+        </>)}
       </nav>
 
       {/* Настройки интерфейса (Тема и Выход) */}
-      <div className="mt-auto pt-4 border-t border-border/60 space-y-4 shrink-0">
+      <div className="workspace-sidebar-footer">
         <div>
-          <p className="text-sm text-muted-foreground mb-3 px-1">
+          <p className="text-xs text-muted-foreground mb-2 px-1">
             Тема оформления
           </p>
           <div className="segmented-control">
@@ -400,6 +343,7 @@ const Sidebar: React.FC<SidebarProps> = ({
               onClick={() => handleThemeChange("light")}
               className={state.theme === "light" ? "active" : ""}
               aria-label="Светлая тема"
+              aria-pressed={state.theme === "light"}
             >
               <Sun className="w-4 h-4 mx-auto" />
             </button>
@@ -407,6 +351,7 @@ const Sidebar: React.FC<SidebarProps> = ({
               onClick={() => handleThemeChange("dark")}
               className={state.theme === "dark" ? "active" : ""}
               aria-label="Темная тема"
+              aria-pressed={state.theme === "dark"}
             >
               <Moon className="w-4 h-4 mx-auto" />
             </button>
@@ -414,6 +359,7 @@ const Sidebar: React.FC<SidebarProps> = ({
               onClick={() => handleThemeChange("black")}
               className={state.theme === "black" ? "active" : ""}
               aria-label="Черная тема"
+              aria-pressed={state.theme === "black"}
             >
               <span className="flex items-center justify-center font-bold text-xs">
                 B
@@ -424,7 +370,7 @@ const Sidebar: React.FC<SidebarProps> = ({
 
         <button
           onClick={handleLogout}
-          className="w-full flex items-center gap-3 p-3 rounded-xl text-destructive hover:bg-destructive/10 transition-colors"
+          className="workspace-sidebar-link workspace-logout w-full"
         >
           <LogOut className="w-5 h-5" />
           <span className="text-sm font-medium">Выйти</span>
@@ -432,7 +378,7 @@ const Sidebar: React.FC<SidebarProps> = ({
       </div>
 
       {/* Кнопка установки PWA и Футер */}
-      <div className="mt-4 flex items-center justify-between text-xs text-muted-foreground shrink-0">
+      <div className="mt-3 flex items-center justify-between text-xs text-muted-foreground shrink-0 px-1">
         <div>
           <p>© {new Date().getFullYear()} Detail Lab</p>
           <button
@@ -459,36 +405,30 @@ const Sidebar: React.FC<SidebarProps> = ({
 
   return (
     <>
-      {/* Desktop Sidebar */}
-      <aside className="hidden md:flex sidebar w-64 min-w-[16rem] h-[100dvh] bg-[hsl(var(--sidebar-background))] text-[hsl(var(--sidebar-foreground))] p-4 border-r border-border/40 shadow-xl overflow-hidden transition-all duration-300 z-0">
+      <aside className="workspace-sidebar">
         {sidebarContent}
       </aside>
 
-      {/* Mobile Sidebar (Vaul Drawer) */}
-      <div className="md:hidden">
-        <Drawer.Root
-          open={isMobileOpen}
-          onOpenChange={(open) => {
-             if (!open && isMobileOpen) toggleMobileSidebar();
-          }}
-          shouldScaleBackground
-        >
-          <Drawer.Portal>
-            <Drawer.Overlay className="fixed inset-0 bg-black/40 z-[45] md:hidden" />
-            <Drawer.Content
-              className="bg-[hsl(var(--sidebar-background))] text-[hsl(var(--sidebar-foreground))] flex flex-col rounded-t-[20px] fixed bottom-0 left-0 right-0 z-[55] outline-none max-h-[88dvh] md:hidden"
-            >
-              {/* Drag handle */}
-              <div className="flex justify-center pt-2.5 pb-2 shrink-0">
-                <div className="w-12 h-1.5 rounded-full bg-foreground/20" />
-              </div>
-              <div className="flex flex-1 overflow-y-auto w-full px-4 pb-6">
-                {sidebarContent}
-              </div>
-            </Drawer.Content>
-          </Drawer.Portal>
-        </Drawer.Root>
-      </div>
+      <Drawer.Root
+        open={isMobileOpen}
+        onOpenChange={(open) => { if (!open) closeMobileMenu(); }}
+      >
+        <Drawer.Portal>
+          <Drawer.Overlay className="workspace-menu-overlay md:hidden" />
+          <Drawer.Content
+            className="workspace-menu-sheet md:hidden"
+            aria-describedby={undefined}
+            onCloseAutoFocus={(event) => {
+              event.preventDefault();
+              restoreMenuFocus();
+            }}
+          >
+            <Drawer.Title className="sr-only">Меню Detail Lab</Drawer.Title>
+            <div className="workspace-sheet-handle" aria-hidden="true" />
+            {sidebarContent}
+          </Drawer.Content>
+        </Drawer.Portal>
+      </Drawer.Root>
 
       {/* Модальное окно заметок */}
       {isNotesModalOpen && (

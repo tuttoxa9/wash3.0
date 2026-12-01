@@ -50,13 +50,13 @@ export const OkleykaPreShiftScreen: React.FC<OkleykaPreShiftScreenProps> = ({
   totalAppointmentsToday,
 }) => {
   return (
-    <div className="min-h-[85dvh] flex flex-col items-center justify-center p-4 sm:p-6 lg:p-8 animate-in fade-in duration-500 bg-background/50">
+    <div className="flex flex-col items-center py-4 sm:py-7 animate-in fade-in duration-200">
       {/* Header Section */}
-      <div className="text-center mb-10 w-full max-w-2xl">
+      <div className="text-center mb-6 w-full max-w-2xl">
         <div className="inline-flex items-center justify-center p-3 rounded-xl bg-primary/10 text-primary mb-5 border border-primary/20 shadow-sm">
           <Calendar className="w-6 h-6 sm:w-8 sm:h-8" />
         </div>
-        <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-foreground mb-4">
+        <h1 className="surface-heading mb-4">
           Открытие смены
         </h1>
 
@@ -111,7 +111,7 @@ export const OkleykaPreShiftScreen: React.FC<OkleykaPreShiftScreenProps> = ({
       </div>
 
       {/* Main Content Area */}
-      <div className="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-[1fr_320px] gap-6">
+      <div className="w-full max-w-5xl grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_320px] gap-4">
         {/* Left Column - Employees Selection Card */}
         <div
           ref={shiftSectionRef}
@@ -165,21 +165,22 @@ export const OkleykaPreShiftScreen: React.FC<OkleykaPreShiftScreenProps> = ({
                     >
                       {/* Selection Toggle */}
                       <label className="flex items-center gap-3 cursor-pointer select-none">
+                        <input
+                          type="checkbox"
+                          className="sr-only peer"
+                          checked={isSelected}
+                          onChange={() => handleEmployeeSelection(employee.id)}
+                        />
                         <div
-                          className={`flex-shrink-0 w-5 h-5 rounded-md border flex items-center justify-center transition-colors ${
+                          className={`flex-shrink-0 w-5 h-5 rounded-md border flex items-center justify-center transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-2 ${
                             isSelected
-                              ? "bg-primary border-primary text-white"
+                              ? "bg-primary border-primary text-primary-foreground"
                               : "border-input bg-background"
                           }`}
                         >
                           {isSelected && <Check className="w-3.5 h-3.5" />}
                         </div>
-                        <input
-                          type="checkbox"
-                          className="hidden"
-                          checked={isSelected}
-                          onChange={() => handleEmployeeSelection(employee.id)}
-                        />
+
                         <div className="flex-1 min-w-0">
                           <p
                             className={`text-sm font-medium truncate transition-colors ${

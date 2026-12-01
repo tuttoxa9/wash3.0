@@ -1,3 +1,4 @@
+import { getWashCashDrawer } from "@/lib/cash-drawer";
 import type React from "react";
 import { useState } from "react";
 import type { DailyReport } from "@/lib/types";
@@ -45,39 +46,10 @@ export default function CashStateWidget({
     method: "cash" as "cash" | "card",
   });
 
-  const cashState = report.cashState;
-
-  // Формирование кассы (Грязная касса ДО любых выплат и изъятий ЗП/Сейфа)
-  const cashMods = (report.cashModifications || []).filter(m => !m.method || m.method === "cash");
-  const totalIn = cashMods.filter(m => m.amount > 0).reduce((sum, mod) => sum + mod.amount, 0);
-  const totalOut = Math.abs(cashMods.filter(m => m.amount < 0).reduce((sum, mod) => sum + mod.amount, 0));
-
-  const startCash = cashState?.startOfDayCash || 0;
-  const servicesCash = report.totalCash || 0;
-  const totalCashMods = totalIn - totalOut;
-
-  // Ожидалось всего грязными
-  const expectedGrossCash = startCash + servicesCash + totalCashMods;
-
-  // Расходы из кассы
-  const totalPayouts = Object.values(cashState?.salaryPayouts || {}).reduce((sum, val) => sum + val, 0);
-  const transferredToSafe = cashState?.transferredToSafe || 0;
-
-  const isCashClosed = cashState?.actualEndOfDayCash !== undefined;
-
-  // Фактическая грязная касса (то что ввел юзер при сверке + те выплаты, что он уже сделал до сверки)
-  const actualGrossCash = cashState?.actualEndOfDayCash !== undefined ? cashState.actualEndOfDayCash : 0;
-
-  // Текущий физический остаток в ящике
-  // Если касса закрыта - берем факт (actualGrossCash) минус расходы
-  // Если не закрыта - берем ожидание (expectedGrossCash) минус расходы
-  const currentPhysicalCash = isCashClosed
-    ? actualGrossCash - totalPayouts - transferredToSafe
-    : expectedGrossCash - totalPayouts - transferredToSafe;
-
-  // Разница при сверке
-  const difference = isCashClosed ? actualGrossCash - expectedGrossCash : 0;
-  const hasDifference = Math.abs(difference) > 0.01;
+  const {
+    startCash, servicesCash, totalCashMods, expectedGrossCash, totalPayouts,
+    transferredToSafe, isCashClosed, currentPhysicalCash, difference, hasDifference,
+  } = getWashCashDrawer(report);
 
   // Добавление транзакции прямо из виджета
   const handleAddModification = async (e: React.FormEvent) => {

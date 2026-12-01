@@ -266,7 +266,7 @@ const WrapExecutionModal: React.FC<WrapExecutionModalProps> = ({
             </button>
             <button
               type="submit"
-              className="flex items-center justify-center gap-2 px-4 py-2 bg-primary text-white rounded-xl hover:bg-primary/90 transition-colors disabled:opacity-70"
+              className="flex items-center justify-center gap-2 px-4 py-2 bg-primary text-primary-foreground rounded-xl hover:bg-primary/90 transition-colors disabled:opacity-70"
               disabled={loading}
             >
               {loading ? (

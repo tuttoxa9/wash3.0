@@ -164,10 +164,10 @@ const ServicesPage: React.FC = () => {
 
   return (
     <div className="space-y-5 min-h-screen pb-20 overflow-x-hidden">
-      <h2 className="text-xl sm:text-2xl font-semibold border-b pb-3 flex items-center gap-2">
+      <h1 className="surface-heading flex items-center gap-2">
         <Layers className="w-6 h-6 text-primary" />
         Услуги
-      </h2>
+      </h1>
 
       <div className="card-with-shadow p-4">
         <h3 className="text-lg font-semibold mb-3">Выбор Даты</h3>

@@ -715,9 +715,9 @@ const ReportsPage: React.FC = () => {
 
   return (
     <div className="space-y-5 min-h-screen pb-20 overflow-x-hidden">
-      <h2 className="text-xl sm:text-2xl font-semibold border-b pb-3">
+      <h1 className="surface-heading">
         Отчеты
-      </h2>
+      </h1>
 
       <Tabs defaultValue="employee-earnings" className="w-full">
         <div className="mb-4 overflow-x-auto">

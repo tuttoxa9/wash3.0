@@ -12,117 +12,113 @@ h1, h2, h3, h4, h5, h6 {
 
 @layer base {
   :root {
-    --background: 210 40% 98%;
-    --foreground: 222.2 84% 4.9%;
-    --card: 0 0% 100%;
-    --card-foreground: 222.2 84% 4.9%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 222.2 84% 4.9%;
-    --primary: 211 100% 50%;
-    --primary-foreground: 210 40% 98%;
-    --secondary: 210 40% 96.1%;
-    --secondary-foreground: 222.2 47.4% 11.2%;
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
-    --accent: 262 83% 58%;
-    --accent-foreground: 210 40% 98%;
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 211 100% 50%;
-    --radius: 1rem;
-    --chart-1: 12 76% 61%;
-    --chart-2: 173 58% 39%;
-    --chart-3: 197 37% 24%;
-    --chart-4: 43 74% 66%;
-    --chart-5: 27 87% 67%;
-    --sidebar-background: 0 0% 100%;
-    --sidebar-foreground: 222.2 84% 4.9%;
-    --card-shadow: 0 2px 10px 0 rgba(0, 0, 0, 0.06);
+    color-scheme: light;
+    --background: 250.0 33.3% 96.5%;
+    --foreground: 248.0 21.7% 13.5%;
+    --card: 0.0 0.0% 100.0%;
+    --popover: 0.0 0.0% 100.0%;
+    --primary: 245.0 55.5% 53.3%;
+    --secondary: 253.3 27.3% 93.5%;
+    --muted: 247.5 28.6% 94.5%;
+    --muted-foreground: 248.6 10.0% 41.0%;
+    --accent: 249.0 71.4% 94.5%;
+    --destructive: 351.6 64.7% 43.3%;
+    --border: 257.1 25.9% 89.4%;
+    --input: 255.0 22.9% 86.3%;
+    --sidebar-background: 255.0 40.0% 98.0%;
+    --primary-foreground: 0.0 0.0% 100.0%;
+    --destructive-foreground: 0.0 0.0% 100.0%;
+    --success: 161.5 62.9% 24.3%;
+    --success-surface: 148.0 40.5% 92.7%;
+    --warning: 35.2 82.3% 28.8%;
+    --warning-surface: 36.8 79.5% 92.4%;
+    --card-foreground: var(--foreground);
+    --popover-foreground: var(--foreground);
+    --secondary-foreground: var(--foreground);
+    --accent-foreground: var(--foreground);
+    --sidebar-foreground: var(--foreground);
+    --ring: var(--primary);
+    --radius: 0.875rem;
+    --chart-1: var(--primary);
+    --chart-2: 160 55% 40%;
+    --chart-3: 32 78% 53%;
+    --chart-4: 201 70% 50%;
+    --chart-5: 340 66% 57%;
+    --card-shadow: 0 2px 6px #30235b0a, 0 15px 26px -17px #35245d30;
   }
 
   .dark {
-    /* Основные цвета темы с более глубокой иерархией оттенков */
-    --background: 224 71% 4%; /* Самый темный фон */
-    --foreground: 213 31% 91%; /* Более мягкий белый для основного текста */
-
-    /* Карточки чуть светлее фона для лучшей глубины */
-    --card: 222 47% 11%;
-    --card-foreground: 213 31% 91%;
-
-    /* Popover элементы еще светлее для многослойности */
-    --popover: 220 40% 14%;
-    --popover-foreground: 213 31% 91%;
-
-    /* Яркий акцентный синий для отличной видимости */
-    --primary: 217.2 91.2% 59.8%;
-    --primary-foreground: 222.2 47.4% 11.2%;
-
-    /* Вторичный цвет с большей насыщенностью */
-    --secondary: 217.2 32.6% 20%;
-    --secondary-foreground: 210 40% 98%;
-
-    /* Приглушенные элементы */
-    --muted: 217.2 32.6% 17.5%;
-    --muted-foreground: 215 20.2% 75%; /* Более светлый для лучшей читаемости */
-
-    /* Фирменный фиолетовый акцент */
-    --accent: 268 85% 72%;
-    --accent-foreground: 210 40% 98%;
-
-    /* Деструктивный красный контрастнее на темном фоне */
-    --destructive: 0 70% 50%;
-    --destructive-foreground: 210 40% 98%;
-
-    /* Более выраженные границы для лучшей различимости элементов */
-    --border: 217.2 32.6% 25%;
-    --input: 217.2 32.6% 25%;
-    --ring: 224.3 76.3% 55%; /* Ярче для лучшей заметности */
-
-    --chart-1: 220 70% 55%;
-    --chart-2: 160 60% 50%;
-    --chart-3: 30 80% 60%;
-    --chart-4: 280 65% 65%;
-    --chart-5: 340 75% 60%;
-
-    /* Стилизация боковой панели (темнее общего фона) */
-    --sidebar-background: 225 65% 5%;
-    --sidebar-foreground: 213 31% 91%;
-
-    /* Настройка теней для лучшей визуальной глубины */
-    --card-shadow: 0 4px 12px 0 rgba(0, 0, 0, 0.6);
+    color-scheme: dark;
+    --background: 248.6 13.2% 10.4%;
+    --foreground: 253.3 100.0% 98.2%;
+    --card: 246.0 13.2% 14.9%;
+    --popover: 249.2 13.7% 18.6%;
+    --primary: 246.7 100.0% 82.4%;
+    --secondary: 248.6 13.2% 20.8%;
+    --muted: 249.2 13.7% 18.6%;
+    --muted-foreground: 250.9 17.2% 74.9%;
+    --accent: 253.1 24.2% 25.9%;
+    --destructive: 351.7 100.0% 81.6%;
+    --border: 253.3 13.6% 25.9%;
+    --input: 252.6 12.3% 30.4%;
+    --sidebar-background: 252.0 15.6% 12.5%;
+    --primary-foreground: 250.5 55.3% 20.2%;
+    --destructive-foreground: 343.3 65.9% 16.1%;
+    --success: 157.4 51.9% 73.9%;
+    --success-surface: 164.4 31.8% 16.7%;
+    --warning: 37.8 100.0% 77.3%;
+    --warning-surface: 33.8 33.3% 18.8%;
+    --card-foreground: var(--foreground);
+    --popover-foreground: var(--foreground);
+    --secondary-foreground: var(--foreground);
+    --accent-foreground: var(--foreground);
+    --sidebar-foreground: var(--foreground);
+    --ring: var(--primary);
+    --radius: 0.875rem;
+    --chart-1: var(--primary);
+    --chart-2: 160 55% 40%;
+    --chart-3: 32 78% 53%;
+    --chart-4: 201 70% 50%;
+    --chart-5: 340 66% 57%;
+    --card-shadow: 0 2px 5px #00000030, 0 15px 26px -17px #000000ab;
   }
 
   .black {
-    --background: 0 0% 0%;
-    --foreground: 0 0% 100%;
-    --card: 0 0% 4%; /* Немного светлее чистого черного для иерархии */
-    --card-foreground: 0 0% 100%;
-    --popover: 0 0% 7%; /* Еще светлее для поповеров */
-    --popover-foreground: 0 0% 100%;
-    --primary: 211 100% 50%;
-    --primary-foreground: 0 0% 100%;
-    --secondary: 0 0% 12%;
-    --secondary-foreground: 0 0% 100%;
-    --muted: 0 0% 15%;
-    --muted-foreground: 0 0% 80%; /* Светлее для лучшей читаемости */
-    --accent: 262 83% 58%;
-    --accent-foreground: 0 0% 100%;
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 0 0% 100%;
-    --border: 0 0% 20%;
-    --input: 0 0% 20%;
-    --ring: 211 100% 50%;
-    --chart-1: 220 70% 50%;
-    --chart-2: 160 60% 45%;
-    --chart-3: 30 80% 55%;
-    --chart-4: 280 65% 60%;
-    --chart-5: 340 75% 55%;
-    --sidebar-background: 0 0% 2%; /* Чуть темнее для боковой панели */
-    --sidebar-foreground: 0 0% 100%;
-    --card-shadow: 0 8px 16px 0 rgba(0, 0, 0, 0.8);
+    color-scheme: dark;
+    --background: 240.0 22.2% 3.5%;
+    --foreground: 253.3 100.0% 98.2%;
+    --card: 247.5 19.0% 8.2%;
+    --popover: 245.5 18.0% 12.0%;
+    --primary: 246.4 100.0% 83.5%;
+    --secondary: 248.6 17.1% 16.1%;
+    --muted: 245.5 17.5% 12.4%;
+    --muted-foreground: 252.0 16.4% 76.1%;
+    --accent: 251.6 26.5% 22.9%;
+    --destructive: 351.0 100.0% 80.4%;
+    --border: 253.3 16.1% 22.0%;
+    --input: 255.0 14.1% 27.8%;
+    --sidebar-background: 248.6 21.2% 6.5%;
+    --primary-foreground: 250.5 55.3% 20.2%;
+    --destructive-foreground: 343.3 65.9% 16.1%;
+    --success: 157.4 51.9% 73.9%;
+    --success-surface: 161.7 33.3% 13.5%;
+    --warning: 37.8 100.0% 77.3%;
+    --warning-surface: 32.1 34.1% 16.1%;
+    --card-foreground: var(--foreground);
+    --popover-foreground: var(--foreground);
+    --secondary-foreground: var(--foreground);
+    --accent-foreground: var(--foreground);
+    --sidebar-foreground: var(--foreground);
+    --ring: var(--primary);
+    --radius: 0.875rem;
+    --chart-1: var(--primary);
+    --chart-2: 160 55% 40%;
+    --chart-3: 32 78% 53%;
+    --chart-4: 201 70% 50%;
+    --chart-5: 340 66% 57%;
+    --card-shadow: 0 2px 5px #00000030, 0 15px 26px -17px #000000ab;
   }
+
 }
 
 @layer base {
@@ -196,11 +192,6 @@ h1, h2, h3, h4, h5, h6 {
   .black [role="dialog"],
   .black [role="tooltip"] {
     @apply bg-card border-border/40;
-  }
-
-  /* Стили для кнопок в черной теме */
-  .black button:not([class*="bg-"]) {
-    @apply bg-muted hover:bg-muted/80 text-foreground;
   }
 
   /* Стили для карточек сотрудников */
@@ -382,61 +373,8 @@ h1, h2, h3, h4, h5, h6 {
     @apply text-red-100;
   }
 
-  .sidebar-link {
-    @apply flex items-center gap-3 rounded-2xl px-3 py-3 sm:py-2 text-foreground/80 transition-all touch-manipulation relative;
-    min-height: 44px; /* Сенсорная цель */
-    /* Бейзлайн для всех тем: градиент фона и верхняя окантовка */
-    background: linear-gradient(180deg, hsl(var(--sidebar-background)/0.16), hsl(var(--sidebar-background)/0.06));
-    border: 1px solid hsla(var(--foreground), 0.12);
-    /* Верхняя окантовка (внутренняя) */
-    box-shadow: inset 0 1px 0 hsla(var(--foreground), 0.12);
-  }
-
-  .sidebar-link:hover {
-    background: linear-gradient(180deg, hsl(var(--sidebar-background)/0.22), hsl(var(--sidebar-background)/0.08));
-    border-color: hsla(var(--foreground), 0.16);
-  }
-
-  .sidebar-link.active {
-    @apply text-foreground;
-    background: linear-gradient(180deg, hsl(var(--sidebar-background)/0.28), hsl(var(--sidebar-background)/0.12));
-    border-color: hsla(var(--foreground), 0.22);
-    box-shadow: inset 0 1px 0 hsla(var(--foreground), 0.18);
-  }
-
-  /* Универсальный стиль кнопок по проекту: верхняя окантовка + мягкий градиент */
-  .button-elevated,
-  button,
-  [type="button"],
-  [type="submit"],
-  [type="reset"] {
-    /* Базовые стили не ломаем Tailwind, добавляем только визуальные эффекты */
-    background-image: linear-gradient(180deg, hsl(var(--card)/0.12), hsl(var(--card)/0.04));
-    box-shadow:
-      inset 0 1px 0 hsla(var(--foreground), 0.18),
-      0 2px 4px hsla(var(--foreground), 0.08);
-    border: 1px solid hsla(var(--foreground), 0.18);
-  }
-
-  button:hover,
-  [type="button"]:hover,
-  [type="submit"]:hover,
-  [type="reset"]:hover {
-    background-image: linear-gradient(180deg, hsl(var(--card)/0.18), hsl(var(--card)/0.08));
-    border-color: hsla(var(--foreground), 0.24);
-    box-shadow:
-      inset 0 1px 0 hsla(var(--foreground), 0.22),
-      0 4px 8px hsla(var(--foreground), 0.12);
-  }
-
-  /* Состояние активной/нажатой кнопки */
-  button:active,
-  [type="button"]:active,
-  [type="submit"]:active,
-  [type="reset"]:active {
-    opacity: 0.85;
-    transform: translateY(1px);
-    box-shadow: inset 0 2px 4px hsla(var(--foreground), 0.1);
+  .button-elevated {
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.15), var(--card-shadow);
   }
 
   /* Сегментированный переключатель (Segmented Control) */
@@ -461,132 +399,8 @@ h1, h2, h3, h4, h5, h6 {
     border: 1px solid hsla(var(--foreground), 0.08) !important;
   }
 
-  /* Варианты с цветами сохраняют стиль, но уважают текущий цвет */
-  button.bg-primary,
-  button.text-primary,
-  button.border-primary {
-    background-image: linear-gradient(180deg, hsl(var(--primary)/0.22), hsl(var(--primary)/0.14));
-    box-shadow:
-      inset 0 1px 0 hsla(var(--primary-foreground), 0.35),
-      0 3px 6px hsla(var(--primary), 0.20);
-    border-color: hsla(var(--primary), 0.55);
-  }
-
-  button.bg-primary:hover,
-  button.text-primary:hover,
-  button.border-primary:hover {
-    background-image: linear-gradient(180deg, hsl(var(--primary)/0.28), hsl(var(--primary)/0.18));
-    box-shadow:
-      inset 0 1px 0 hsla(var(--primary-foreground), 0.40),
-      0 5px 10px hsla(var(--primary), 0.25);
-    border-color: hsla(var(--primary), 0.65);
-  }
-
-  .dark button.bg-primary,
-  .black button.bg-primary {
-    background-image: linear-gradient(180deg, hsl(var(--primary)/0.26), hsl(var(--primary)/0.16));
-    box-shadow:
-      inset 0 1px 0 hsla(var(--primary-foreground), 0.30),
-      0 3px 6px hsla(var(--primary), 0.15);
-  }
-
-  /* Вторичный вариант */
-  button.bg-secondary,
-  button.text-secondary,
-  button.border-secondary {
-    background-image: linear-gradient(180deg, hsl(var(--secondary)/0.30), hsl(var(--secondary)/0.14));
-    box-shadow:
-      inset 0 1px 0 hsla(var(--secondary-foreground), 0.28),
-      0 2px 4px hsla(var(--secondary), 0.15);
-    border-color: hsla(var(--secondary), 0.50);
-  }
-
-  button.bg-secondary:hover,
-  button.text-secondary:hover,
-  button.border-secondary:hover {
-    background-image: linear-gradient(180deg, hsl(var(--secondary)/0.36), hsl(var(--secondary)/0.18));
-    box-shadow:
-      inset 0 1px 0 hsla(var(--secondary-foreground), 0.32),
-      0 3px 6px hsla(var(--secondary), 0.20);
-    border-color: hsla(var(--secondary), 0.60);
-  }
-
-  /* Деструктивный вариант */
-  button.text-red-500,
-  button.border-red-500,
-  button.bg-red-500,
-  button.bg-red-600 {
-    background-image: linear-gradient(180deg, hsl(var(--destructive)/0.22), hsl(var(--destructive)/0.12));
-    box-shadow:
-      inset 0 1px 0 hsla(var(--destructive-foreground), 0.28),
-      0 3px 6px hsla(var(--destructive), 0.20);
-    border: 1px solid hsla(var(--destructive), 0.50);
-  }
-
-  button.text-red-500:hover,
-  button.border-red-500:hover,
-  button.bg-red-500:hover,
-  button.bg-red-600:hover {
-    background-image: linear-gradient(180deg, hsl(var(--destructive)/0.28), hsl(var(--destructive)/0.16));
-    box-shadow:
-      inset 0 1px 0 hsla(var(--destructive-foreground), 0.32),
-      0 5px 10px hsla(var(--destructive), 0.25);
-    border-color: hsla(var(--destructive), 0.60);
-  }
-
-  /* Зеленые кнопки (admin role, success) */
-  button.bg-green-500,
-  button.bg-green-600,
-  button.text-green-500,
-  button.border-green-500 {
-    background-image: linear-gradient(180deg, hsla(120, 60%, 50%, 0.22), hsla(120, 60%, 50%, 0.12));
-    box-shadow:
-      inset 0 1px 0 hsla(120, 60%, 95%, 0.28),
-      0 3px 6px hsla(120, 60%, 50%, 0.20);
-    border: 1px solid hsla(120, 60%, 50%, 0.50);
-  }
-
-  button.bg-green-500:hover,
-  button.bg-green-600:hover,
-  button.text-green-500:hover,
-  button.border-green-500:hover {
-    background-image: linear-gradient(180deg, hsla(120, 60%, 50%, 0.28), hsla(120, 60%, 50%, 0.16));
-    box-shadow:
-      inset 0 1px 0 hsla(120, 60%, 95%, 0.32),
-      0 5px 10px hsla(120, 60%, 50%, 0.25);
-    border-color: hsla(120, 60%, 50%, 0.60);
-  }
-
-  /* Голубые кнопки (washer role) */
-  button.bg-blue-500,
-  button.bg-blue-600,
-  button.text-blue-500,
-  button.border-blue-500 {
-    background-image: linear-gradient(180deg, hsla(210, 70%, 55%, 0.22), hsla(210, 70%, 55%, 0.12));
-    box-shadow:
-      inset 0 1px 0 hsla(210, 70%, 95%, 0.28),
-      0 3px 6px hsla(210, 70%, 55%, 0.20);
-    border: 1px solid hsla(210, 70%, 55%, 0.50);
-  }
-
-  button.bg-blue-500:hover,
-  button.bg-blue-600:hover,
-  button.text-blue-500:hover,
-  button.border-blue-500:hover {
-    background-image: linear-gradient(180deg, hsla(210, 70%, 55%, 0.28), hsla(210, 70%, 55%, 0.16));
-    box-shadow:
-      inset 0 1px 0 hsla(210, 70%, 95%, 0.32),
-      0 5px 10px hsla(210, 70%, 55%, 0.25);
-    border-color: hsla(210, 70%, 55%, 0.60);
-  }
-
-  /* Кнопка установки PWA и выход в сайдбаре приводим к общему стилю */
-  .sidebar button,
-  .sidebar .sidebar-action,
-  .sidebar .install-pwa-btn {
-    background-image: linear-gradient(180deg, hsl(var(--sidebar-background)/0.18), hsl(var(--sidebar-background)/0.06));
-    border: 1px solid hsla(var(--foreground), 0.12);
-    box-shadow: inset 0 1px 0 hsla(var(--foreground), 0.12);
+  button.bg-primary {
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / .18), 0 3px 8px hsl(var(--primary) / .16);
   }
 
   /* Сохранение внешнего вида специальных мобильных кнопок */
@@ -594,23 +408,6 @@ h1, h2, h3, h4, h5, h6 {
     background-image: linear-gradient(180deg, hsl(var(--card)/0.06), hsl(var(--card)/0.02));
     box-shadow: inset 0 1px 0 hsla(var(--foreground), 0.12);
     border: 1px solid hsla(var(--foreground), 0.10);
-  }
-
-  /* Поддержка светлой, темной и черной тем через CSS-переменных уже обеспечена */
-  /* Верхний хайлайт по краю (light) */
-  .sidebar-link::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border-radius: 1rem; /* должен совпадать с rounded-2xl */
-    padding: 1px; /* толщина подсветки */
-    -webkit-mask:
-      linear-gradient(#000 0 0) content-box,
-      linear-gradient(#000 0 0);
-    -webkit-mask-composite: xor;
-            mask-composite: exclude;
-    background: radial-gradient(120% 65% at 50% 0%, rgba(255,255,255,0.18) 0%, rgba(255,255,255,0.06) 55%, rgba(255,255,255,0) 100%);
-    pointer-events: none;
   }
 
   /* Анимации для нового дизайна */
@@ -753,77 +550,6 @@ h1, h2, h3, h4, h5, h6 {
     border: 1px solid rgba(255, 255, 255, 0.05);
   }
 }
-
-  /* Dark theme overrides */
-  .dark .sidebar-link {
-    /* Фиолетовый отлив вместо серого */
-    background: linear-gradient(180deg, rgba(71, 44, 112, 0.35), rgba(38, 32, 64, 0.25));
-    border-color: rgba(165, 122, 246, 0.22);
-    color: rgba(231,231,234,0.92);
-    box-shadow: inset 0 1px 0 rgba(210, 180, 255, 0.22);
-  }
-  .dark .sidebar-link:hover {
-    background: linear-gradient(180deg, rgba(84, 52, 134, 0.42), rgba(46, 38, 78, 0.32));
-    border-color: rgba(182, 146, 255, 0.28);
-  }
-  .dark .sidebar-link.active {
-    border-color: rgba(200,170,255,0.34) !important;
-  }
-  .dark .sidebar-link::before {
-    border-radius: 1rem;
-    background: radial-gradient(120% 65% at 50% 0%, rgba(200,170,255,0.35) 0%, rgba(180,150,255,0.14) 55%, rgba(255,255,255,0) 100%);
-  }
-
-  /* Black theme overrides */
-  .black .sidebar-link {
-    background: linear-gradient(180deg, rgba(41, 28, 58, 0.45), rgba(20, 15, 32, 0.35));
-    border-color: rgba(190, 160, 255, 0.22);
-    color: rgba(235,235,238,0.94);
-  }
-  .black .sidebar-link:hover {
-    background: linear-gradient(180deg, rgba(56, 38, 82, 0.52), rgba(26, 19, 44, 0.40));
-    border-color: rgba(210, 180, 255, 0.28);
-  }
-  .black .sidebar-link.active {
-    border-color: rgba(220,195,255,0.36) !important;
-  }
-  .black .sidebar-link::before {
-    border-radius: 1rem;
-    background: radial-gradient(120% 65% at 50% 0%, rgba(220,195,255,0.40) 0%, rgba(200,175,255,0.16) 55%, rgba(255,255,255,0) 100%);
-  }
-
-  /* Универсальные кнопки: фиолетовый оттенок в тёмных темах */
-  .dark button,
-  .dark [type="button"],
-  .dark [type="submit"],
-  .dark [type="reset"] {
-    background-image: linear-gradient(180deg, rgba(84, 52, 134, 0.18), rgba(40, 32, 64, 0.10));
-    box-shadow: inset 0 1px 0 rgba(210, 180, 255, 0.22);
-    border-color: rgba(170, 140, 240, 0.28);
-  }
-  .dark button:hover,
-  .dark [type="button"]:hover,
-  .dark [type="submit"]:hover,
-  .dark [type="reset"]:hover {
-    background-image: linear-gradient(180deg, rgba(98, 62, 152, 0.24), rgba(48, 38, 82, 0.16));
-    border-color: rgba(190, 160, 255, 0.34);
-  }
-
-  .black button,
-  .black [type="button"],
-  .black [type="submit"],
-  .black [type="reset"] {
-    background-image: linear-gradient(180deg, rgba(70, 44, 116, 0.22), rgba(24, 18, 38, 0.12));
-    box-shadow: inset 0 1px 0 rgba(220, 195, 255, 0.24);
-    border-color: rgba(190, 165, 255, 0.30);
-  }
-  .black button:hover,
-  .black [type="button"]:hover,
-  .black [type="submit"]:hover,
-  .black [type="reset"]:hover {
-    background-image: linear-gradient(180deg, rgba(86, 56, 138, 0.28), rgba(30, 22, 48, 0.16));
-    border-color: rgba(210, 185, 255, 0.36);
-  }
 
   /* Mini Calendar Styles */
   .rdp {
@@ -1165,11 +891,6 @@ h1, h2, h3, h4, h5, h6 {
   /* Поддержка safe-area на iOS */
   .mobile-header {
     padding-top: env(safe-area-inset-top);
-  }
-
-  /* Исправление проблем с скроллингом на мобильных */
-  .space-y-5 {
-    @apply pb-16; /* Дополнительный отступ внизу */
   }
 
   /* Улучшение отчётов на мобильных */

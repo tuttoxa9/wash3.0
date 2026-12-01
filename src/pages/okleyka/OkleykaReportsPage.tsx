@@ -434,11 +434,11 @@ const OkleykaReportsPage: React.FC = () => {
     <motion.div
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
-      className="p-4 sm:p-6 w-full mx-auto space-y-6"
+      className="w-full mx-auto space-y-6"
     >
       {/* Header */}
       <div>
-        <h1 className="text-xl font-bold">Финансовые отчеты</h1>
+        <h1 className="surface-heading">Финансовые отчеты</h1>
         <p className="text-sm text-muted-foreground mt-0.5">Статистика доходов и расчетов по сдельным работам</p>
       </div>
 
@@ -479,26 +479,28 @@ const OkleykaReportsPage: React.FC = () => {
 
         {/* Date inputs (custom or active preset display) */}
         <div className="flex flex-col sm:flex-row items-center gap-3">
-          <div className="flex items-center gap-2 w-full sm:w-auto">
+          <div className="grid grid-cols-[auto_minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-1.5 w-full sm:w-auto sm:gap-2">
             <Calendar className="w-4 h-4 text-muted-foreground shrink-0" />
             <input
               type="date"
+              aria-label="Начало периода"
               value={startDate}
               onChange={(e) => {
                 setStartDate(e.target.value);
                 setActivePreset("custom");
               }}
-              className="w-full sm:w-36 px-3 py-2 rounded-xl border border-border/50 bg-background text-xs focus:outline-none focus:ring-1 focus:ring-primary [color-scheme:dark]"
+              className="w-full min-w-0 sm:w-36 px-1.5 sm:px-3 py-2 rounded-xl border border-border/50 bg-background text-xs focus:outline-none focus:ring-1 focus:ring-primary"
             />
             <span className="text-muted-foreground text-xs">—</span>
             <input
               type="date"
+              aria-label="Конец периода"
               value={endDate}
               onChange={(e) => {
                 setEndDate(e.target.value);
                 setActivePreset("custom");
               }}
-              className="w-full sm:w-36 px-3 py-2 rounded-xl border border-border/50 bg-background text-xs focus:outline-none focus:ring-1 focus:ring-primary [color-scheme:dark]"
+              className="w-full min-w-0 sm:w-36 px-1.5 sm:px-3 py-2 rounded-xl border border-border/50 bg-background text-xs focus:outline-none focus:ring-1 focus:ring-primary"
             />
           </div>
 

@@ -1,3 +1,4 @@
+import { getOkleykaCashDrawer } from "@/lib/cash-drawer";
 import type React from "react";
 import { useState } from "react";
 import type { OkleykaShift, OkleykaCashModification } from "@/lib/types/okleyka";
@@ -39,34 +40,10 @@ export default function OkleykaCashStateWidget({
     method: "cash" as "cash" | "card",
   });
 
-  const isCashClosed = !shift.isOpen;
-
-  // Формирование кассы (Грязная касса ДО любых выплат и изъятий ЗП/Сейфа)
-  const cashMods = (shift.cashModifications || []).filter(m => !m.method || m.method === "cash");
-  const totalIn = cashMods.filter(m => m.amount > 0).reduce((sum, mod) => sum + mod.amount, 0);
-  const totalOut = Math.abs(cashMods.filter(m => m.amount < 0).reduce((sum, mod) => sum + mod.amount, 0));
-
-  const startCash = shift.startOfDayCash || 0;
-  const servicesCash = totalServicesCash || 0;
-  const totalCashMods = totalIn - totalOut;
-
-  // Ожидалось всего грязными
-  const expectedGrossCash = startCash + servicesCash + totalCashMods;
-
-  // Расходы из кассы
-  const totalPayouts = Object.values(shift.salaryPayouts || {}).reduce((sum, val) => sum + val, 0);
-
-  // Фактическая грязная касса
-  const actualGrossCash = shift.actualEndCash !== undefined && shift.actualEndCash !== null ? shift.actualEndCash : 0;
-
-  // Текущий физический остаток в ящике
-  const currentPhysicalCash = isCashClosed
-    ? actualGrossCash - totalPayouts
-    : expectedGrossCash - totalPayouts;
-
-  // Разница при сверке
-  const difference = isCashClosed ? actualGrossCash - expectedGrossCash : 0;
-  const hasDifference = Math.abs(difference) > 0.01;
+  const {
+    startCash, servicesCash, totalCashMods, expectedGrossCash, totalPayouts,
+    isCashClosed, currentPhysicalCash, difference, hasDifference,
+  } = getOkleykaCashDrawer(shift, totalServicesCash);
 
   // Добавление транзакции
   const handleAddModification = async (e: React.FormEvent) => {

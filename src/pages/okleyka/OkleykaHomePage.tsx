@@ -1,3 +1,5 @@
+import ShiftOverview from "@/components/ui/ShiftOverview";
+import { getOkleykaCashDrawer } from "@/lib/cash-drawer";
 import type React from "react";
 import { useState, useEffect, useCallback, useRef } from "react";
 import { OkleykaPreShiftScreen } from "@/components/okleyka/OkleykaPreShiftScreen";
@@ -110,7 +112,7 @@ const PayoutModal: React.FC<{
                 onPaid(val);
                 onClose();
               }}
-              className="flex-1 py-3 rounded-xl bg-primary text-white hover:bg-primary text-xs font-semibold"
+              className="flex-1 py-3 rounded-xl bg-primary text-primary-foreground hover:bg-primary text-xs font-semibold"
             >
               Выплатить
             </button>
@@ -300,7 +302,7 @@ const EditCrewModal: React.FC<{
           <button
             onClick={handleConfirm}
             disabled={saving}
-            className="flex-1 py-3 rounded-xl bg-primary text-white hover:bg-primary text-xs font-semibold disabled:opacity-40"
+            className="flex-1 py-3 rounded-xl bg-primary text-primary-foreground hover:bg-primary text-xs font-semibold disabled:opacity-40"
           >
             Сохранить
           </button>
@@ -405,7 +407,7 @@ const OkleykaCloseDebtModal: React.FC<{
             <button
               type="submit"
               disabled={submitting}
-              className="flex-1 py-3 rounded-xl bg-primary text-white hover:bg-primary text-xs font-semibold disabled:opacity-40"
+              className="flex-1 py-3 rounded-xl bg-primary text-primary-foreground hover:bg-primary text-xs font-semibold disabled:opacity-40"
             >
               Подтвердить
             </button>
@@ -827,67 +829,48 @@ const OkleykaHomePage: React.FC = () => {
     );
   }
 
-  // ACTIVE SHIFT VIEW
+  const cashDrawer = getOkleykaCashDrawer(shift, getCashRevenue());
+  const shiftRevenue = ordersCompletedToday.reduce((sum, order) => sum + order.totalPrice, 0);
+
   return (
-    <div className="bg-card rounded-[2rem] p-4 sm:p-6 shadow-sm border border-border/50 min-h-[85dvh] flex flex-col gap-6">
-      {/* ── HEADER ── */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-border/50">
-        <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-6">
-          <h2 className="text-2xl font-bold text-foreground">
-            Главная страница
-          </h2>
-
-          <div className="flex items-center gap-2">
-            <div className="p-1.5 rounded-lg bg-primary/10 text-primary">
-              <Calendar className="h-4 w-4" />
-            </div>
-            <span className="text-sm text-muted-foreground font-medium hidden sm:inline">
-              Дата:
-            </span>
-            <div className="relative">
-              <input
-                type="date"
-                value={selectedDate}
-                onChange={(e) => setSelectedDate(e.target.value)}
-                className="flex h-9 items-center rounded-lg border border-border/50 bg-card px-3 py-1.5 text-sm cursor-pointer hover:bg-accent/50 transition-colors focus:outline-none"
-              />
-            </div>
+    <div className="shift-page flex flex-col gap-5">
+      <ShiftOverview
+        dateControl={
+          <div className="shift-date-button">
+            <Calendar size={14} aria-hidden="true" />
+            <input
+              type="date"
+              aria-label="Дата смены"
+              value={selectedDate}
+              onChange={(event) => { if (event.target.value) setSelectedDate(event.target.value); }}
+            />
           </div>
-        </div>
-
-        <div className="flex flex-col sm:flex-row gap-2 items-stretch sm:items-center">
-          <button
-            onClick={() => {
-              setPaymentFilter("all");
-              setDailyReportOpen(true);
-            }}
-            className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-sm font-medium bg-secondary text-secondary-foreground hover:bg-secondary/80 transition-colors border border-border"
-          >
-            <ListBullets className="w-4 h-4" />
-            <span className="hidden sm:inline">Ежедневная ведомость</span>
-            <span className="sm:hidden">Ведомость</span>
-          </button>
-          <button
-            onClick={() => {
-              setActiveBoxNum(1);
-              setAddOrderOpen(true);
-            }}
-            className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-sm font-medium bg-primary text-primary-foreground hover:bg-primary/90 transition-colors shadow-sm"
-          >
-            <Plus className="w-4 h-4" />
-            <span className="hidden sm:inline">Добавить запись</span>
-            <span className="sm:hidden">Запись</span>
-          </button>
-        </div>
-      </div>
-
-      {/* ── MAIN GRID ── */}
-      <div className="grid grid-cols-1 xl:grid-cols-[1fr_340px] gap-6">
-        
-        {/* LEFT COLUMN: Employees, Earnings, Totals */}
-        <div className="flex flex-col gap-6">
+        }
+        revenue={shiftRevenue}
+        drawerCash={cashDrawer.currentPhysicalCash}
+        cashClosed={cashDrawer.isCashClosed}
+        workCount={ordersCompletedToday.length}
+        workLabel="Заказов завершено"
+      >
+        <button type="button" onClick={() => {
+          setActiveBoxNum(1);
+          setAddOrderOpen(true);
+        }} className="surface-button surface-button-primary">
+          <Plus size={16} aria-hidden="true" />
+          Добавить запись
+        </button>
+        <button type="button" onClick={() => {
+          setPaymentFilter("all");
+          setDailyReportOpen(true);
+        }} className="surface-button">
+          <ListBullets size={16} aria-hidden="true" />
+          Ведомость
+        </button>
+      </ShiftOverview>
+      <div className="shift-grid">
+        <div className="flex flex-col gap-4">
           {/* Employees */}
-          <div>
+          <section className="surface-panel shift-section">
             <div className="flex items-center justify-between gap-3 mb-4">
               <div className="flex items-center gap-2 sm:gap-3">
                 <Users className="w-5 h-5 text-primary" />
@@ -952,7 +935,7 @@ const OkleykaHomePage: React.FC = () => {
                 );
               })}
             </div>
-          </div>
+          </section>
           
           <OkleykaTimelineWidget
             startDate={selectedDate}

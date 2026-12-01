@@ -120,30 +120,31 @@ const CompleteOrderModal: React.FC<CompleteOrderModalProps> = ({
             animate={{ y: 0 }}
             exit={{ y: "100%" }}
             transition={{ type: "spring", damping: 30, stiffness: 300 }}
-            className="fixed bottom-0 left-0 right-0 z-50 flex flex-col bg-[#0f0f14] rounded-t-3xl shadow-2xl md:inset-0 md:m-auto md:max-w-lg md:max-h-[85vh] md:rounded-2xl overflow-hidden"
+            role="dialog" aria-modal="true" aria-label="Завершить заказ"
+              className="order-dialog fixed bottom-0 left-0 right-0 z-50 flex flex-col bg-card rounded-t-3xl shadow-2xl md:inset-0 md:m-auto md:max-w-lg md:max-h-[85vh] md:rounded-2xl overflow-hidden"
             style={{ maxHeight: "88vh" }}
           >
             {/* Handle */}
             <div className="flex justify-center pt-3 pb-1 md:hidden">
-              <div className="w-10 h-1 rounded-full bg-white/20" />
+              <div className="w-10 h-1 rounded-full bg-muted-foreground/30" />
             </div>
 
             {/* Header */}
-            <div className="flex items-center justify-between px-5 py-4 border-b border-white/10">
+            <div className="flex items-center justify-between px-5 py-4 border-b border-border">
               <div className="flex items-center gap-3">
                 <div className="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/25 flex items-center justify-center">
                   <CheckCircle size={20} weight="duotone" className="text-emerald-400" />
                 </div>
                 <div>
-                  <h2 className="text-base font-bold text-white">Завершить заказ</h2>
-                  <p className="text-xs text-white/50">Подтвердите завершение работ</p>
+                  <h2 className="text-base font-bold text-foreground">Завершить заказ</h2>
+                  <p className="text-xs text-muted-foreground">Подтвердите завершение работ</p>
                 </div>
               </div>
               <button
                 onClick={onClose}
-                className="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center transition-colors"
+                className="w-9 h-9 rounded-xl bg-muted hover:bg-muted-foreground/30 flex items-center justify-center transition-colors"
               >
-                <X size={18} className="text-white" />
+                <X size={18} className="text-foreground" />
               </button>
             </div>
 
@@ -151,14 +152,14 @@ const CompleteOrderModal: React.FC<CompleteOrderModalProps> = ({
             <div className="flex-1 overflow-y-auto px-5 py-4 space-y-5">
 
               {/* Order summary */}
-              <div className="rounded-2xl bg-white/5 border border-white/10 overflow-hidden">
+              <div className="rounded-2xl bg-muted/45 border border-border overflow-hidden">
                 {/* Car */}
-                <div className="flex items-center gap-3 px-4 py-3 border-b border-white/8">
+                <div className="flex items-center gap-3 px-4 py-3 border-b border-border">
                   <Car size={18} weight="duotone" className="text-violet-400 shrink-0" />
                   <div>
-                    <p className="text-sm font-semibold text-white">{order.carInfo}</p>
+                    <p className="text-sm font-semibold text-foreground">{order.carInfo}</p>
                     {order.clientName && (
-                      <p className="text-xs text-white/50">{order.clientName}</p>
+                      <p className="text-xs text-muted-foreground">{order.clientName}</p>
                     )}
                   </div>
                   <span className="ml-auto text-xs font-semibold text-violet-300 bg-violet-500/15 px-2 py-0.5 rounded-lg border border-violet-500/20">
@@ -167,20 +168,20 @@ const CompleteOrderModal: React.FC<CompleteOrderModalProps> = ({
                 </div>
 
                 {/* Dates */}
-                <div className="flex items-center gap-3 px-4 py-3 border-b border-white/8">
+                <div className="flex items-center gap-3 px-4 py-3 border-b border-border">
                   <CalendarBlank size={18} weight="duotone" className="text-blue-400 shrink-0" />
-                  <span className="text-sm text-white/70">
+                  <span className="text-sm text-muted-foreground">
                     {formatDateRu(order.dateStart)} — {formatDateRu(order.dateEnd)}
                   </span>
                 </div>
 
                 {/* Services */}
                 {order.items && order.items.length > 0 && (
-                  <div className="px-4 py-3 border-b border-white/8 space-y-1.5">
+                  <div className="px-4 py-3 border-b border-border space-y-1.5">
                     {order.items.map((item) => (
                       <div key={item.id} className="flex justify-between items-center">
-                        <span className="text-sm text-white/70">{item.name}</span>
-                        <span className="text-sm font-semibold text-white">
+                        <span className="text-sm text-muted-foreground">{item.name}</span>
+                        <span className="text-sm font-semibold text-foreground">
                           {item.price.toLocaleString("ru-RU")} BYN
                         </span>
                       </div>
@@ -192,14 +193,14 @@ const CompleteOrderModal: React.FC<CompleteOrderModalProps> = ({
                 <div className="flex items-center justify-between px-4 py-3">
                   <div className="flex items-center gap-2">
                     <Tag size={16} className="text-emerald-400" />
-                    <span className="text-sm text-white/60">Итого</span>
+                    <span className="text-sm text-muted-foreground">Итого</span>
                   </div>
                   <div className="text-right">
                     <p className="text-lg font-bold text-emerald-300">
                       {order.totalPrice.toLocaleString("ru-RU")} BYN
                     </p>
                     {order.paymentMethod && (
-                      <p className="text-xs text-white/40">
+                      <p className="text-xs text-muted-foreground">
                         {paymentLabel[order.paymentMethod.type] ?? order.paymentMethod.type}
                         {order.paymentMethod.organizationName
                           ? ` · ${order.paymentMethod.organizationName}`
@@ -211,12 +212,12 @@ const CompleteOrderModal: React.FC<CompleteOrderModalProps> = ({
               </div>
 
               {/* Inspection section */}
-              <section className="rounded-2xl bg-white/5 border border-white/10 overflow-hidden">
-                <div className="px-4 py-3 border-b border-white/8">
+              <section className="rounded-2xl bg-muted/45 border border-border overflow-hidden">
+                <div className="px-4 py-3 border-b border-border">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
                       <Bell size={18} weight="duotone" className="text-blue-400" />
-                      <h3 className="text-sm font-semibold text-white">
+                      <h3 className="text-sm font-semibold text-foreground">
                         Контрольный осмотр
                       </h3>
                     </div>
@@ -227,7 +228,7 @@ const CompleteOrderModal: React.FC<CompleteOrderModalProps> = ({
                       className={`w-6 h-6 rounded-lg border flex items-center justify-center transition-all ${
                         scheduleInspection
                           ? "bg-blue-500 border-blue-400 text-white"
-                          : "border-white/20 hover:border-white/30 bg-transparent text-transparent"
+                          : "border-border hover:border-border bg-transparent text-transparent"
                       }`}
                     >
                       <motion.div
@@ -239,7 +240,7 @@ const CompleteOrderModal: React.FC<CompleteOrderModalProps> = ({
                       </motion.div>
                     </button>
                   </div>
-                  <p className="text-xs text-white/40 mt-1">
+                  <p className="text-xs text-muted-foreground mt-1">
                     Запланировать контрольный осмотр
                   </p>
                 </div>
@@ -256,7 +257,7 @@ const CompleteOrderModal: React.FC<CompleteOrderModalProps> = ({
                       <div className="px-4 py-3 space-y-3">
                         <div className="grid grid-cols-2 gap-2">
                           <div>
-                            <label className="block text-xs text-white/50 mb-1">
+                            <label className="block text-xs text-muted-foreground mb-1">
                               <CalendarBlank size={12} className="inline mr-1" />
                               Дата осмотра
                             </label>
@@ -265,11 +266,11 @@ const CompleteOrderModal: React.FC<CompleteOrderModalProps> = ({
                               value={inspectionDate}
                               onChange={(e) => setInspectionDate(e.target.value)}
                               min={order.dateEnd}
-                              className="w-full px-3 py-2.5 rounded-xl bg-white/5 border border-white/10 text-white text-sm focus:outline-none focus:border-blue-500/50 transition-all [color-scheme:dark]"
+                              className="w-full px-3 py-2.5 rounded-xl bg-muted/45 border border-border text-foreground text-sm focus:outline-none focus:border-blue-500/50 transition-all [color-scheme:dark]"
                             />
                           </div>
                           <div>
-                            <label className="block text-xs text-white/50 mb-1">
+                            <label className="block text-xs text-muted-foreground mb-1">
                               <Clock size={12} className="inline mr-1" />
                               Время
                             </label>
@@ -277,7 +278,7 @@ const CompleteOrderModal: React.FC<CompleteOrderModalProps> = ({
                               type="time"
                               value={inspectionTime}
                               onChange={(e) => setInspectionTime(e.target.value)}
-                              className="w-full px-3 py-2.5 rounded-xl bg-white/5 border border-white/10 text-white text-sm focus:outline-none focus:border-blue-500/50 transition-all [color-scheme:dark]"
+                              className="w-full px-3 py-2.5 rounded-xl bg-muted/45 border border-border text-foreground text-sm focus:outline-none focus:border-blue-500/50 transition-all [color-scheme:dark]"
                             />
                           </div>
                         </div>
@@ -296,12 +297,12 @@ const CompleteOrderModal: React.FC<CompleteOrderModalProps> = ({
             </div>
 
             {/* Footer */}
-            <div className="px-5 py-4 border-t border-white/10 bg-[#0f0f14] flex gap-3">
+            <div className="px-5 py-4 border-t border-border bg-card flex gap-3">
               <button
                 type="button"
                 onClick={onClose}
                 disabled={submitting}
-                className="flex-1 py-3 rounded-xl border border-white/15 bg-white/5 hover:bg-white/10 text-white/70 text-sm font-medium transition-all disabled:opacity-50"
+                className="flex-1 py-3 rounded-xl border border-border bg-muted/45 hover:bg-muted text-muted-foreground text-sm font-medium transition-all disabled:opacity-50"
               >
                 Отмена
               </button>

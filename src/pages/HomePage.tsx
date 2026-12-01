@@ -1,3 +1,5 @@
+import ShiftOverview, { RecentShiftWork } from "@/components/ui/ShiftOverview";
+import { getWashCashDrawer } from "@/lib/cash-drawer";
 import { ru } from "date-fns/locale";
 import { format, isToday, isTomorrow, parseISO } from "date-fns";
 import type React from "react";
@@ -1526,13 +1528,17 @@ const HomePage: React.FC = () => {
     );
   }
 
-  // --- ACTIVE SHIFT VIEW ---
+  const shiftRecords = currentReport?.records ?? [];
+  const shiftRevenue = currentReport ? shiftRecords.reduce((sum, record) => sum + record.price, 0) : undefined;
+  const cashDrawer = currentReport ? getWashCashDrawer(currentReport) : undefined;
+  const recentRecords = [...shiftRecords].sort((a, b) => b.time.localeCompare(a.time)).slice(0, 4);
+
   return (
     <motion.div
-      className="bg-card rounded-[2rem] p-4 sm:p-6 shadow-sm border border-border/50 min-h-[85dvh] flex flex-col gap-6"
+      className="shift-page flex flex-col gap-5"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      transition={{ duration: 0.4, ease: "easeOut" }}
+      transition={{ duration: 0.2, ease: "easeOut" }}
     >
 
       {/* Модальное окно закрытия долга */}
@@ -1556,91 +1562,194 @@ const HomePage: React.FC = () => {
         />
       )}
 
-      {/* Заголовок */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-border/50">
-        <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-6">
-          <h2 className="text-2xl font-bold text-foreground">
-            Главная страница
-          </h2>
-
-          {/* Дата */}
-          <div className="flex items-center gap-2">
-            <div className="p-1.5 rounded-lg bg-primary/10 text-primary">
-              <Calendar className="h-4 w-4" />
-            </div>
-            <span className="text-sm text-muted-foreground font-medium hidden sm:inline">
-              Дата:
-            </span>
-            <div className="relative" ref={calendarRef}>
-              <div
-                className="flex h-9 items-center rounded-lg border border-border/50 bg-card px-3 py-1.5 text-sm cursor-pointer hover:bg-accent/50 transition-colors"
-                onClick={toggleCalendar}
-              >
-                <span className="flex-1 font-semibold">
-                  {formattedDate}
-                </span>
+      <ShiftOverview
+        dateControl={
+          <div className="relative" ref={calendarRef} onKeyDown={(event) => {
+            if (event.key === "Escape" && isCalendarOpen) {
+              setIsCalendarOpen(false);
+              event.currentTarget.querySelector("button")?.focus();
+            }
+          }}>
+            <button type="button" className="shift-date-button" onClick={toggleCalendar} aria-expanded={isCalendarOpen} aria-label={`Выбрать дату смены, ${formattedDate}`}>
+              <Calendar size={14} aria-hidden="true" />
+              {formattedDate}
+              <ChevronDown size={13} aria-hidden="true" />
+            </button>
+            {isCalendarOpen && (
+              <div className="shift-date-popover">
+                <DayPicker
+                  mode="single"
+                  selected={parseISO(selectedDate)}
+                  onDayClick={handleDaySelect}
+                  locale={ru}
+                  autoFocus
+                />
               </div>
-              {isCalendarOpen && (
-                <div className="absolute top-full left-0 mt-2 z-50 bg-card rounded-xl shadow-xl border border-border p-3 backdrop-blur-sm">
-                  <DayPicker
-                    mode="single"
-                    selected={parseISO(selectedDate)}
-                    onDayClick={handleDaySelect}
-                    locale={ru}
-                    modifiers={{ today: new Date() }}
-                    modifiersStyles={{ today: { fontWeight: "bold", color: "var(--primary)" } }}
-                    className="bg-card rounded-xl border-none m-0"
-                  />
+            )}
+          </div>
+        }
+        revenue={shiftRevenue}
+        drawerCash={cashDrawer?.currentPhysicalCash}
+        cashClosed={cashDrawer?.isCashClosed}
+        workCount={currentReport ? shiftRecords.length : undefined}
+      >
+        <button type="button" onClick={(event) => {
+          setAppointmentToConvert(null);
+          setPreselectedEmployeeId(null);
+          setPreselectedCertificateId(null);
+          toggleModal(event);
+        }} disabled={!shiftStarted} className="surface-button surface-button-primary">
+          <Plus size={16} aria-hidden="true" />
+          Добавить услугу
+        </button>
+        <button type="button" onClick={openDailyReportModal} disabled={!shiftStarted} className="surface-button">
+          <Receipt size={16} aria-hidden="true" />
+          Ведомость
+        </button>
+      </ShiftOverview>
+
+      <div className="shift-grid shift-grid-with-journal">
+        {/* Правая колонка с виджетами */}
+        <div className="shift-sidebar">
+          <div className="shift-sidebar-stack">
+            <RecentShiftWork records={recentRecords} onViewAll={openDailyReportModal} />
+            <div className="shift-supplement flex flex-col gap-4">
+
+            {/* Активные долги */}
+            {activeDebts.length > 0 && (
+              <div className="rounded-2xl bg-card border border-border/50 shadow-sm overflow-hidden flex flex-col">
+                <div className="flex items-center justify-between p-4 border-b border-border/50 bg-red-50 dark:bg-red-950/20">
+                  <h3 className="text-sm font-semibold flex items-center gap-2 text-red-600 dark:text-red-400">
+                    Активные долги
+                    <span className="px-2 py-0.5 rounded-full bg-red-100 dark:bg-red-900/40 text-red-600 dark:text-red-400 text-xs font-bold">
+                      {activeDebts.length}
+                    </span>
+                  </h3>
                 </div>
-              )}
+
+                <div className="overflow-y-auto max-h-[300px]">
+                  {activeDebts.map(({ reportId, record }) => (
+                    <div
+                      key={record.id}
+                      className="p-4 border-b border-border/50 last:border-b-0 hover:bg-accent/5 transition-colors"
+                    >
+                      <div className="flex justify-between items-center gap-3">
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center gap-2 text-xs">
+                            <span className="font-bold text-red-600/80">
+                              {format(parseISO(reportId), "dd.MM")}
+                            </span>
+                            <span className="font-semibold text-foreground truncate">
+                              {record.carInfo}
+                            </span>
+                          </div>
+                          <div className="text-xs text-muted-foreground truncate mt-1">
+                            {record.service} •{" "}
+                            <span className="font-bold text-foreground">
+                              {record.price.toFixed(2)} BYN
+                            </span>
+                          </div>
+                          {record.paymentMethod.comment && (
+                            <div className="text-xs text-red-500/80 font-medium truncate italic leading-tight mt-1.5 bg-red-50 dark:bg-red-950/20 px-2 py-1 rounded">
+                              "{record.paymentMethod.comment}"
+                            </div>
+                          )}
+                        </div>
+
+                        <button
+                          onClick={(e) =>
+                            initiateCloseDebt(reportId, record.id, e)
+                          }
+                          className="p-2 rounded-xl bg-green-50 text-green-600 hover:bg-green-100 border border-green-200 transition-colors shadow-sm shrink-0"
+                          title="Закрыть долг"
+                        >
+                          <CheckSquare className="w-4 h-4" />
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Ожидающие оклейки */}
+            {pendingWraps.length > 0 && (
+              <div className="rounded-2xl bg-card border border-border/50 shadow-sm overflow-hidden flex flex-col">
+                <div className="flex items-center justify-between p-4 border-b border-border/50 bg-blue-50 dark:bg-blue-950/20">
+                  <h3 className="text-sm font-semibold flex items-center gap-2 text-blue-600 dark:text-blue-400">
+                    Ожидают оклейки
+                    <span className="px-2 py-0.5 rounded-full bg-blue-100 dark:bg-blue-900/40 text-blue-600 dark:text-blue-400 text-xs font-bold">
+                      {pendingWraps.length}
+                    </span>
+                  </h3>
+                </div>
+
+                <div className="overflow-y-auto max-h-[300px]">
+                  {pendingWraps.map(({ reportId, record }) => (
+                    <div
+                      key={record.id}
+                      className="p-4 border-b border-border/50 last:border-b-0 hover:bg-accent/5 transition-colors"
+                    >
+                      <div className="flex justify-between items-center gap-3">
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center gap-2 text-xs">
+                            <span className="font-bold text-blue-600/80">
+                              {format(parseISO(reportId), "dd.MM")}
+                            </span>
+                            <span className="font-semibold text-foreground truncate">
+                              {record.carInfo}
+                            </span>
+                          </div>
+                          <div className="text-xs text-muted-foreground truncate mt-1">
+                            {record.service}
+                          </div>
+                        </div>
+
+                        <div className="flex gap-2 shrink-0">
+                          <button
+                            onClick={() => initiateDeleteWrap(reportId, record.id)}
+                            className="p-2 rounded-xl bg-red-50 text-red-600 hover:bg-red-100 border border-red-200 transition-colors shadow-sm"
+                            title="Удалить оклейку"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                          <button
+                            onClick={(e) => {
+                              setClickPosition({ x: e.clientX, y: e.clientY });
+                              setWrapToExecute({ reportId, record });
+                              setIsWrapExecutionModalOpen(true);
+                            }}
+                            className="p-2 rounded-xl bg-blue-50 text-blue-600 hover:bg-blue-100 border border-blue-200 transition-colors shadow-sm"
+                            title="Исполнить оклейку"
+                          >
+                            <CheckCircle className="w-4 h-4" />
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Виджет сертификатов */}
+            <CertificatesWidget
+              canCreateRecords={shiftStarted}
+              selectedDate={selectedDate}
+              onUseCertificate={handleUseCertificate}
+            />
+
+            {/* Виджет "Записи на мойку" */}
+            <AppointmentsWidget
+              onStartAppointment={handleAppointmentConversion}
+              canCreateRecords={shiftStarted}
+            />
             </div>
           </div>
         </div>
-
-        {/* Top actions */}
-        <div className="flex flex-col sm:flex-row gap-2 items-stretch sm:items-center">
-          <button
-            onClick={
-              shiftStarted
-                ? openDailyReportModal
-                : () =>
-                    toast.info(
-                      "Сначала выберите работников и начните смену",
-                    )
-            }
-            disabled={!shiftStarted}
-            className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-sm font-medium bg-secondary text-secondary-foreground hover:bg-secondary/80 transition-colors"
-          >
-            <Receipt className="w-4 h-4" />
-            <span className="hidden sm:inline">Ежедневная ведомость</span>
-            <span className="sm:hidden">Ведомость</span>
-          </button>
-          <button
-            onClick={(e) => {
-              if (!shiftStarted) {
-                toast.info("Сначала выберите работников и начните смену");
-                return;
-              }
-              setAppointmentToConvert(null);
-              setPreselectedEmployeeId(null);
-              setPreselectedCertificateId(null);
-              toggleModal(e);
-            }}
-            disabled={!shiftStarted}
-            className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-sm font-medium bg-primary text-primary-foreground hover:bg-primary/90 transition-colors shadow-sm"
-          >
-            <Plus className="w-4 h-4" />
-            <span className="hidden sm:inline">Добавить услугу</span>
-            <span className="sm:hidden">Добавить</span>
-          </button>
-        </div>
-      </div>
-
-      {/* Основная секция */}
-      <div className="grid grid-cols-1 xl:grid-cols-[1fr_340px] gap-6">
-        <div className="flex flex-col gap-6">
+        <div className="shift-main flex flex-col gap-4">
           {/* Сотрудники */}
-          <div>
+          <section className="surface-panel shift-section">
             <div className="flex items-center justify-between gap-3 mb-4">
               <div className="flex items-center gap-2 sm:gap-3">
                 <User className="w-5 h-5 text-primary" />
@@ -2014,13 +2123,13 @@ const HomePage: React.FC = () => {
                 </div>
               </Modal>
             )}
-          </div>
+          </section>
 
           {/* Итоги */}
           {currentReport && shiftStarted && (
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 relative mt-2">
               {/* Сводка по оплатам */}
-              <div className="p-5 rounded-2xl border border-border/50 shadow-sm bg-background flex flex-col h-full">
+              <div className="surface-panel p-4 sm:p-5 flex flex-col h-full">
                 <div className="flex items-center gap-2 mb-5">
                   <h3 className="text-xl font-bold text-foreground">Итого</h3>
                 </div>
@@ -2321,7 +2430,7 @@ const HomePage: React.FC = () => {
               </div>
 
               {/* Заработок сотрудников */}
-              <div className="p-5 rounded-2xl border border-border/50 shadow-sm bg-background flex flex-col h-full">
+              <div className="surface-panel p-4 sm:p-5 flex flex-col h-full">
                 <div className="flex items-center gap-2 mb-5">
                   <h3 className="text-xl font-bold flex items-center text-foreground">
                     Заработок
@@ -2675,140 +2784,6 @@ const HomePage: React.FC = () => {
           )}
         </div>
 
-        {/* Правая колонка с виджетами */}
-        <div className="flex flex-col gap-6">
-          <div className="sticky top-6 flex flex-col gap-6">
-            {/* Активные долги */}
-            {activeDebts.length > 0 && (
-              <div className="rounded-2xl bg-card border border-border/50 shadow-sm overflow-hidden flex flex-col">
-                <div className="flex items-center justify-between p-4 border-b border-border/50 bg-red-50 dark:bg-red-950/20">
-                  <h3 className="text-sm font-semibold flex items-center gap-2 text-red-600 dark:text-red-400">
-                    Активные долги
-                    <span className="px-2 py-0.5 rounded-full bg-red-100 dark:bg-red-900/40 text-red-600 dark:text-red-400 text-xs font-bold">
-                      {activeDebts.length}
-                    </span>
-                  </h3>
-                </div>
-
-                <div className="overflow-y-auto max-h-[300px]">
-                  {activeDebts.map(({ reportId, record }) => (
-                    <div
-                      key={record.id}
-                      className="p-4 border-b border-border/50 last:border-b-0 hover:bg-accent/5 transition-colors"
-                    >
-                      <div className="flex justify-between items-center gap-3">
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-center gap-2 text-xs">
-                            <span className="font-bold text-red-600/80">
-                              {format(parseISO(reportId), "dd.MM")}
-                            </span>
-                            <span className="font-semibold text-foreground truncate">
-                              {record.carInfo}
-                            </span>
-                          </div>
-                          <div className="text-xs text-muted-foreground truncate mt-1">
-                            {record.service} •{" "}
-                            <span className="font-bold text-foreground">
-                              {record.price.toFixed(2)} BYN
-                            </span>
-                          </div>
-                          {record.paymentMethod.comment && (
-                            <div className="text-xs text-red-500/80 font-medium truncate italic leading-tight mt-1.5 bg-red-50 dark:bg-red-950/20 px-2 py-1 rounded">
-                              "{record.paymentMethod.comment}"
-                            </div>
-                          )}
-                        </div>
-
-                        <button
-                          onClick={(e) =>
-                            initiateCloseDebt(reportId, record.id, e)
-                          }
-                          className="p-2 rounded-xl bg-green-50 text-green-600 hover:bg-green-100 border border-green-200 transition-colors shadow-sm shrink-0"
-                          title="Закрыть долг"
-                        >
-                          <CheckSquare className="w-4 h-4" />
-                        </button>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* Ожидающие оклейки */}
-            {pendingWraps.length > 0 && (
-              <div className="rounded-2xl bg-card border border-border/50 shadow-sm overflow-hidden flex flex-col">
-                <div className="flex items-center justify-between p-4 border-b border-border/50 bg-blue-50 dark:bg-blue-950/20">
-                  <h3 className="text-sm font-semibold flex items-center gap-2 text-blue-600 dark:text-blue-400">
-                    Ожидают оклейки
-                    <span className="px-2 py-0.5 rounded-full bg-blue-100 dark:bg-blue-900/40 text-blue-600 dark:text-blue-400 text-xs font-bold">
-                      {pendingWraps.length}
-                    </span>
-                  </h3>
-                </div>
-
-                <div className="overflow-y-auto max-h-[300px]">
-                  {pendingWraps.map(({ reportId, record }) => (
-                    <div
-                      key={record.id}
-                      className="p-4 border-b border-border/50 last:border-b-0 hover:bg-accent/5 transition-colors"
-                    >
-                      <div className="flex justify-between items-center gap-3">
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-center gap-2 text-xs">
-                            <span className="font-bold text-blue-600/80">
-                              {format(parseISO(reportId), "dd.MM")}
-                            </span>
-                            <span className="font-semibold text-foreground truncate">
-                              {record.carInfo}
-                            </span>
-                          </div>
-                          <div className="text-xs text-muted-foreground truncate mt-1">
-                            {record.service}
-                          </div>
-                        </div>
-
-                        <div className="flex gap-2 shrink-0">
-                          <button
-                            onClick={() => initiateDeleteWrap(reportId, record.id)}
-                            className="p-2 rounded-xl bg-red-50 text-red-600 hover:bg-red-100 border border-red-200 transition-colors shadow-sm"
-                            title="Удалить оклейку"
-                          >
-                            <Trash2 className="w-4 h-4" />
-                          </button>
-                          <button
-                            onClick={(e) => {
-                              setClickPosition({ x: e.clientX, y: e.clientY });
-                              setWrapToExecute({ reportId, record });
-                              setIsWrapExecutionModalOpen(true);
-                            }}
-                            className="p-2 rounded-xl bg-blue-50 text-blue-600 hover:bg-blue-100 border border-blue-200 transition-colors shadow-sm"
-                            title="Исполнить оклейку"
-                          >
-                            <CheckCircle className="w-4 h-4" />
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* Виджет сертификатов */}
-            <CertificatesWidget
-              canCreateRecords={shiftStarted}
-              selectedDate={selectedDate}
-              onUseCertificate={handleUseCertificate}
-            />
-
-            {/* Виджет "Записи на мойку" */}
-            <AppointmentsWidget
-              onStartAppointment={handleAppointmentConversion}
-              canCreateRecords={shiftStarted}
-            />
-          </div>
-        </div>
       </div>
 
       {/* Модальные окна */}

@@ -616,18 +616,18 @@ const EmployeeSettings: React.FC = () => {
       </div>
 
       <form onSubmit={handleAddEmployee} className="mb-6">
-        <div className="flex items-center gap-3">
+        <div className="flex flex-col sm:flex-row sm:items-center gap-2">
           <input
             type="text"
             value={newEmployee}
             onChange={(e) => setNewEmployee(e.target.value)}
             placeholder="Имя сотрудника"
-            className="flex-1 px-4 py-3 bg-muted/50 border border-input rounded-xl focus:outline-none focus:ring-1 focus:ring-primary/50 text-sm transition-colors text-foreground placeholder:text-muted-foreground/50"
+            className="min-w-0 flex-1 px-4 py-3 bg-muted/50 border border-input rounded-xl focus:outline-none focus:ring-1 focus:ring-primary/50 text-sm transition-colors text-foreground placeholder:text-muted-foreground/50"
             disabled={loading.employee}
           />
           <button
             type="submit"
-            className="flex items-center gap-1.5 px-6 py-3 bg-primary text-primary-foreground rounded-xl hover:bg-primary/90 transition-colors disabled:opacity-50 text-sm font-medium shadow-sm"
+            className="surface-button surface-button-primary shrink-0"
             disabled={loading.employee || !newEmployee.trim()}
           >
             {loading.employee ? (
@@ -1670,12 +1670,12 @@ export default function SettingsPage() {
   }
 
   return (
-    <div className="p-4 sm:p-6 lg:p-8 max-w-5xl mx-auto space-y-6 animate-in fade-in duration-500">
+    <div className="max-w-6xl mx-auto space-y-6 animate-in fade-in duration-200">
       <div>
-        <h2 className="text-2xl font-bold flex items-center gap-2">
+        <h1 className="surface-heading flex items-center gap-2">
           <SettingsIcon className="w-6 h-6 text-primary" />
           Настройки системы
-        </h2>
+        </h1>
         <p className="text-muted-foreground text-sm mt-1">
           Управление параметрами, сотрудниками и организациями
         </p>

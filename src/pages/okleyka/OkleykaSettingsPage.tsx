@@ -902,7 +902,7 @@ const OkleykaSettingsPage: React.FC = () => {
       className="p-4 sm:p-6 max-w-7xl mx-auto space-y-5"
     >
       <div>
-        <h1 className="text-xl font-bold">Настройки</h1>
+        <h1 className="surface-heading">Настройки</h1>
         <p className="text-sm text-muted-foreground mt-0.5">Управление справочниками оклейки</p>
       </div>
 

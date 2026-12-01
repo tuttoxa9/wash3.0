@@ -80,7 +80,9 @@ const NotificationPanel: React.FC = () => {
         whileHover={{ scale: 1.05 }}
         whileTap={{ scale: 0.95 }}
         onClick={() => setIsOpen(!isOpen)}
-        className="relative mobile-button p-2 rounded-lg bg-secondary/20 hover:bg-secondary/30 transition-colors touch-manipulation"
+        className="workspace-icon-button relative"
+        aria-label="Уведомления"
+        aria-expanded={isOpen}
       >
         <Bell className="w-5 h-5" />
         {notifications.length > 0 && (

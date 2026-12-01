@@ -420,7 +420,7 @@ const OkleykaPayoutsPage: React.FC = () => {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-xl font-bold flex items-center gap-2">
+          <h1 className="surface-heading flex items-center gap-2">
             Касса и выплаты
             <span className="text-xs font-medium bg-green-500/10 text-green-500 border border-green-500/20 px-2 py-0.5 rounded-full">
               Смена открыта

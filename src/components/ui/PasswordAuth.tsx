@@ -24,7 +24,7 @@ const PasswordAuth: React.FC<{ onSuccess: () => void }> = ({ onSuccess }) => {
   };
 
   return (
-    <div className="max-w-md mx-auto mt-12 bg-card rounded-2xl border border-border/50 shadow-sm p-6 sm:p-8 animate-in fade-in zoom-in-95 duration-300">
+    <div className="surface-panel max-w-md mx-auto mt-8 p-5 sm:p-8 animate-in fade-in duration-200">
       <div className="text-center mb-6">
         <div className="w-12 h-12 bg-primary/10 rounded-2xl flex items-center justify-center mx-auto mb-4">
           <Lock className="w-6 h-6 text-primary" />
@@ -42,6 +42,7 @@ const PasswordAuth: React.FC<{ onSuccess: () => void }> = ({ onSuccess }) => {
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             placeholder="Введите пароль"
+            aria-label="Пароль раздела"
             className="w-full px-4 py-2.5 bg-background border border-input rounded-xl focus:outline-none focus:ring-1 focus:ring-primary text-sm transition-colors"
             autoFocus
           />
